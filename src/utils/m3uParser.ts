@@ -1,8 +1,9 @@
-import {Channel, MovieItem} from '../types/iptv';
+import {Channel, MovieItem, SeriesEpisode, SeriesItem} from '../types/iptv';
 
 export interface ParsedM3UResult {
   channels: Channel[];
   movies: MovieItem[];
+  series: SeriesItem[];
 }
 
 function extractAttr(line: string, attrName: string): string {
@@ -42,6 +43,17 @@ function isVodEntry(url: string, group: string): boolean {
   );
 }
 
+function getEpisodeParts(title: string): {seriesTitle: string; season: number; episode: number; episodeTitle: string} | null {
+  const match = /(?:\bS(\d{1,2})E(\d{1,2})\b|\b(\d{1,2})x(\d{2})\b)/i.exec(title);
+  if (!match) return null;
+  const season = Number(match[1] || match[3]);
+  const episode = Number(match[2] || match[4]);
+  const seriesTitle = title.slice(0, match.index).replace(/[\s._-]+$/, '').trim();
+  if (!seriesTitle) return null;
+  const episodeTitle = title.slice(match.index + match[0].length).replace(/^[\s._:-]+/, '').trim();
+  return {seriesTitle, season, episode, episodeTitle};
+}
+
 function* iterateLines(rawText: string): Generator<string> {
   let start = 0;
   while (start <= rawText.length) {
@@ -74,6 +86,8 @@ export function parseM3UPlaylist(
   const normalizedText = rawText.replace(/^\uFEFF/, '');
   const channels: Channel[] = [];
   const movies: MovieItem[] = [];
+  const series: SeriesItem[] = [];
+  const seriesByTitle = new Map<string, SeriesItem>();
   let pendingMeta: {
     name: string;
     logo?: string;
@@ -124,6 +138,46 @@ export function parseM3UPlaylist(
     pendingMeta = null;
     const group = meta.group || 'Imported Playlist';
 
+    const episodeParts = getEpisodeParts(meta.name);
+    if (episodeParts || /series|tv\s*shows|episodes|مسلسلات/i.test(group)) {
+      const parts = episodeParts || {
+        seriesTitle: meta.name,
+        season: 1,
+        episode: 1,
+        episodeTitle: meta.name,
+      };
+      const key = parts.seriesTitle.toLocaleLowerCase();
+      let seriesItem = seriesByTitle.get(key);
+      if (!seriesItem) {
+        seriesItem = {
+          id: `${sourceId}-series-${series.length + 1}`,
+          title: parts.seriesTitle,
+          category: group,
+          year: new Date().getFullYear(),
+          posterUrl: meta.logo,
+          resolution: 'HD',
+          creator: sourceName,
+          licenseNote: `Imported via ${sourceName}`,
+          description: `Imported authorized series from ${sourceName}.`,
+          sourceId,
+          episodes: [],
+        };
+        seriesByTitle.set(key, seriesItem);
+        series.push(seriesItem);
+      }
+      const episode: SeriesEpisode = {
+        id: `${seriesItem.id}-s${parts.season}-e${parts.episode}-${seriesItem.episodes.length + 1}`,
+        season: parts.season,
+        episodeNumber: parts.episode,
+        title: parts.episodeTitle || `Episode ${parts.episode}`,
+        duration: '',
+        streamUrl,
+        description: `Imported episode from ${sourceName}.`,
+      };
+      seriesItem.episodes.push(episode);
+      continue;
+    }
+
     if (isVodEntry(streamUrl, group)) {
       movies.push({
         id: `${sourceId}-vod-${movies.length + 1}`,
@@ -171,7 +225,7 @@ export function parseM3UPlaylist(
     channelNumber += 1;
   }
 
-  return {channels, movies};
+  return {channels, movies, series};
 }
 
 export function generateSampleM3U(channels: Channel[]): string {
