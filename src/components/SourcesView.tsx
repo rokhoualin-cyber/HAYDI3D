@@ -423,6 +423,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
             active_cons?: string | number;
             max_connections?: string | number;
             is_trial?: string | number;
+            allowed_output_formats?: string[];
           };
         };
         latencyMs?: number;
