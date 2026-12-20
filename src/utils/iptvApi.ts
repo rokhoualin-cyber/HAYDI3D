@@ -23,16 +23,80 @@ function normalizePortalPath(rawUrl: string): {origin: string; candidates: strin
     : [path + '/portal.php', path + '/server/load.php', '/portal.php'];
   return {origin: portal.origin, candidates: [...new Set(candidates)]};
 }
+async function wait(ms: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function networkMessage(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error || '');
+  const lower = raw.toLowerCase();
+  if (lower.includes('unknownhost') || lower.includes('enotfound') || lower.includes('dns')) {
+    return 'DNS/server name could not be resolved. Check the portal hostname and internet connection.';
+  }
+  if (lower.includes('timeout') || lower.includes('timed out')) {
+    return 'The IPTV server did not respond before the timeout. The subscription was not marked expired.';
+  }
+  if (lower.includes('ssl') || lower.includes('tls') || lower.includes('certificate')) {
+    return 'TLS/SSL negotiation failed. Check the server HTTPS certificate or use its correct supported URL.';
+  }
+  return raw || 'Network request failed.';
+}
+
+function safeHttpError(status: number, body: string): string {
+  const sample = body.trim().slice(0, 1200);
+  const lower = sample.toLowerCase();
+  if ((status === 403 || status === 406) &&
+      (lower.includes('<html') || lower.includes('cloudflare') || lower.includes('cf-ray'))) {
+    return `Access filtered by the provider WAF/proxy (HTTP ${status}); this alone does not prove the subscription expired.`;
+  }
+  if (status === 401 || status === 403) return `Authentication rejected or access denied (HTTP ${status}).`;
+  if (status === 402) return 'Provider requires payment or has restricted this account (HTTP 402).';
+  if (status === 404) return 'The requested IPTV endpoint or playlist was not found (HTTP 404).';
+  if (status === 429) return 'The provider is rate-limiting requests (HTTP 429). Try again later.';
+  if (status >= 500) return `The IPTV provider returned a temporary server error (HTTP ${status}).`;
+  return `Server returned HTTP ${status}.`;
+}
+
 async function nativeGetText(url: string, headers: Record<string, string> = {}, timeoutMs = 30000): Promise<{status: number; text: string; latencyMs: number}> {
   const started = Date.now();
-  const result = await CapacitorHttp.get({
-    url,
-    headers: {'Accept': '*/*', 'User-Agent': 'Haydi3D-IPTV/3.0 (Android)', ...headers},
-    connectTimeout: Math.min(timeoutMs, 20000),
-    readTimeout: timeoutMs,
-    responseType: 'text',
-  });
-  return {status: result.status, text: asText(result.data), latencyMs: Date.now() - started};
+  const agents = [
+    'Haydi3D-IPTV/3.0 (Android)',
+    'VLC/3.0.20 LibVLC/3.0.20',
+    'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124.0.0.0 Mobile Safari/537.36',
+  ];
+  let lastError: unknown;
+  for (let uaIndex = 0; uaIndex < agents.length; uaIndex += 1) {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const result = await CapacitorHttp.get({
+          url,
+          headers: {'Accept': 'application/json, */*', 'User-Agent': agents[uaIndex], ...headers},
+          connectTimeout: Math.min(timeoutMs, 20000),
+          readTimeout: timeoutMs,
+          responseType: 'text',
+        });
+        const text = asText(result.data);
+        const retryWithAgent = (result.status === 403 || result.status === 406) && uaIndex < agents.length - 1;
+        if (retryWithAgent) break;
+        if ((result.status === 429 || result.status >= 500) && attempt < 2) {
+          await wait(Math.min(800 * (attempt + 1), 2400));
+          continue;
+        }
+        return {status: result.status, text, latencyMs: Date.now() - started};
+      } catch (error) {
+        lastError = error;
+        const message = networkMessage(error).toLowerCase();
+        // A different User-Agent cannot repair DNS resolution failures.
+        if (message.includes('dns') || message.includes('hostname')) throw new Error(networkMessage(error));
+        if (attempt < 2) {
+          await wait(500 * (attempt + 1));
+          continue;
+        }
+      }
+    }
+  }
+  if (lastError) throw new Error(networkMessage(lastError));
+  return {status: 0, text: '', latencyMs: Date.now() - started};
 }
 async function nativeGetJson<T>(url: string, headers: Record<string, string> = {}, timeoutMs = 20000): Promise<{status: number; data: T; latencyMs: number}> {
   const result = await nativeGetText(url, headers, timeoutMs);
@@ -40,11 +104,11 @@ async function nativeGetJson<T>(url: string, headers: Record<string, string> = {
   try {
     data = parseJson<T>(result.text);
   } catch {
-    throw new Error(result.status >= 400 ? 'Server refused the request (HTTP ' + result.status + ').' : 'The server did not return valid JSON. Check the subscription URL and protocol.');
+    throw new Error(result.status >= 400 ? safeHttpError(result.status, result.text) : 'The server did not return valid JSON. Check the subscription URL, endpoint and protocol.');
   }
   if (result.status < 200 || result.status >= 400) {
     const record = data as JsonRecord | null;
-    const message = typeof record?.['error'] === 'string' ? String(record['error']) : 'Server returned HTTP ' + result.status + '.';
+    const message = typeof record?.['error'] === 'string' ? String(record['error']) : safeHttpError(result.status, result.text);
     throw new Error(message);
   }
   return {...result, data};
@@ -63,7 +127,7 @@ async function nativeM3u(url: string): Promise<Response> {
   try {
     if (!url.trim()) return responseJson({error: 'Playlist URL is required.'}, 400);
     const result = await nativeGetText(url, {}, 60000);
-    if (result.status < 200 || result.status >= 400) return responseJson({error: 'Playlist server returned HTTP ' + result.status + '.'}, result.status || 502);
+    if (result.status < 200 || result.status >= 400) return responseJson({error: safeHttpError(result.status, result.text)}, result.status >= 400 ? result.status : 502);
     const content = result.text.replace(/^\uFEFF/, '');
     if (!content.trim()) return responseJson({error: 'The playlist response is empty.'}, 422);
     return responseJson({content, latencyMs: result.latencyMs});
