@@ -336,6 +336,70 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       return;
     }
 
+    if (src.type === 'stalker' && src.url && src.mac) {
+      setProbingId(src.id);
+      setStatusMsg(null);
+      try {
+        const res = await fetchIptvApi('/api/iptv/stalker', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({portalUrl: src.url, mac: src.mac}),
+        });
+        const json = await safeParseApiJson<{
+          channels?: Array<Record<string, unknown>>;
+          accountInfo?: {expireDate?: string; status?: string};
+          latencyMs?: number;
+        }>(res);
+        if (!res.ok) throw new Error(json.error || `Stalker refresh failed (HTTP ${res.status}).`);
+        const raw = Array.isArray(json.channels) ? json.channels : [];
+        const refreshed: Channel[] = raw
+          .filter((item) => typeof item.cmd === 'string' && String(item.cmd).trim().length > 0)
+          .map((item, idx) => {
+            const cmd = String(item.cmd).replace(/^(ffrt|ffmpeg|auto|solution)\s+/i, '').trim();
+            const title = String(item.name || `Portal CH ${idx + 1}`);
+            return {
+              id: `${src.id}-ch-${String(item.id || idx + 1)}`,
+              title,
+              subtitle: src.name,
+              streamUrl: cmd,
+              posterUrl: typeof item.logo === 'string' ? item.logo : undefined,
+              category: String(item.tv_genre_title || item.category_name || 'Stalker Portal'),
+              kind: 'live',
+              channelNumber: 400 + idx,
+              resolution: 'HD',
+              programNow: `${title} · Live`,
+              programNext: 'Portal EPG',
+              licenseNote: `Stalker Authorized · ${src.mac}`,
+              sourceName: src.name,
+              sourceId: src.id,
+            };
+          });
+        if (refreshed.length === 0) throw new Error('Stalker authenticated, but the provider returned no Live TV channels.');
+        const updated: PlaylistSource = {
+          ...src,
+          channelCount: refreshed.length,
+          accountStatus: json.accountInfo?.status || 'Connected',
+          expiresAt: json.accountInfo?.expireDate || undefined,
+          latencyMs: json.latencyMs,
+          lastSyncedAt: new Date().toLocaleTimeString(),
+          enabled: true,
+        };
+        onReplaceSourceContent(updated, refreshed, [], []);
+        setStatusMsg({
+          kind: 'ok',
+          text: isAr
+            ? `تم تحديث بوابة Stalker "${src.name}" وجلب ${refreshed.length} قناة.`
+            : `Stalker "${src.name}" refreshed: ${refreshed.length} channels loaded.`,
+        });
+      } catch (err) {
+        onUpdateSource(src.id, {accountStatus: 'Sync Error'});
+        setStatusMsg({kind: 'err', text: err instanceof Error ? err.message : 'Unable to refresh Stalker portal.'});
+      } finally {
+        setProbingId(null);
+      }
+      return;
+    }
+
     // Health check probe for any source with a URL
     const probeTarget = src.url || channels.find((c) => c.sourceId === src.id)?.streamUrl;
     if (!probeTarget) return;
