@@ -7,7 +7,7 @@ export interface ParsedM3UResult {
 
 function extractAttr(line: string, attrName: string): string {
   const escaped = attrName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const match = line.match(new RegExp('(?:^|\\s)' + escaped + '\\s*=\\s*(?:"([^"]*)"|\\'([^\\']*)\\'|([^\\s,]*))', 'i'));
+  const pattern = new RegExp(String.raw`(?:^|\\s)${escaped}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s,]*))`, 'i');\n  const match = line.match(pattern);
   return (match?.[1] ?? match?.[2] ?? match?.[3] ?? '').trim();
 }
 
