@@ -336,7 +336,8 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     override?: {name: string; url: string; username: string; password: string}
   ) => {
     e?.preventDefault();
-    const serverUrl = (override?.url ?? xtServer).trim();
+    const rawServerUrl = (override?.url ?? xtServer).trim();
+    const serverUrl = rawServerUrl && !/^https?:\/\//i.test(rawServerUrl) ? `http://${rawServerUrl}` : rawServerUrl;
     const username = (override?.username ?? xtUser).trim();
     const password = override?.password ?? xtPass;
     const label = (override?.name ?? xtName).trim() || 'Xtream Codes Server';
@@ -377,33 +378,44 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
         );
       }
 
-      const [liveRes, vodRes, seriesRes] = await Promise.all([
+      const requestXtream = (action: string) =>
         fetch('/api/iptv/xtream', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({serverUrl, username, password, action: 'get_live_streams'}),
-        }),
-        fetch('/api/iptv/xtream', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({serverUrl, username, password, action: 'get_vod_streams'}),
-        }),
-        fetch('/api/iptv/xtream', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({serverUrl, username, password, action: 'get_series'}),
-        }),
+          body: JSON.stringify({serverUrl, username, password, action}),
+        });
+      const [
+        liveRes, vodRes, seriesRes,
+        liveCategoriesRes, vodCategoriesRes, seriesCategoriesRes,
+      ] = await Promise.all([
+        requestXtream('get_live_streams'),
+        requestXtream('get_vod_streams'),
+        requestXtream('get_series'),
+        requestXtream('get_live_categories'),
+        requestXtream('get_vod_categories'),
+        requestXtream('get_series_categories'),
       ]);
 
-      const liveJson = (await liveRes.json()) as {data?: Array<Record<string, unknown>>};
-      const vodJson = (await vodRes.json()) as {data?: Array<Record<string, unknown>>};
-      const seriesJson = (await seriesRes.json()) as {data?: Array<Record<string, unknown>>};
+      const responses = [liveRes, vodRes, seriesRes, liveCategoriesRes, vodCategoriesRes, seriesCategoriesRes];
+      const failedResponse = responses.find((response) => !response.ok);
+      if (failedResponse) {
+        throw new Error(`Xtream request failed with HTTP ${failedResponse.status}. Check account permissions and server availability.`);
+      }
+      const [
+        liveJson, vodJson, seriesJson,
+        liveCategoriesJson, vodCategoriesJson, seriesCategoriesJson,
+      ] = await Promise.all(responses.map((response) => response.json())) as Array<{data?: Array<Record<string, unknown>>}>;
+      const categoryMap = (items: Array<Record<string, unknown>> | undefined) =>
+        new Map((Array.isArray(items) ? items : []).map((item) => [String(item.category_id ?? item.id ?? ''), String(item.category_name ?? item.name ?? '')]));
+      const liveCategoryNames = categoryMap(liveCategoriesJson.data);
+      const vodCategoryNames = categoryMap(vodCategoriesJson.data);
+      const seriesCategoryNames = categoryMap(seriesCategoriesJson.data);
 
       const sourceId = `xt-${Date.now()}`;
       const cleanBase = serverUrl.replace(/\/+$/, '');
 
       const liveList = Array.isArray(liveJson.data) ? liveJson.data : [];
-      const importedChannels: Channel[] = liveList.slice(0, 400).map((item, idx) => {
+      const importedChannels: Channel[] = liveList.map((item, idx) => {
         const streamId = String(item.stream_id || idx + 1);
         const name = String(item.name || `Channel ${idx + 1}`);
         const icon = typeof item.stream_icon === 'string' ? item.stream_icon : undefined;
@@ -414,7 +426,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           streamUrl: `${cleanBase}/live/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}.m3u8`,
           backupStreamUrl: `${cleanBase}/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}`,
           posterUrl: icon,
-          category: 'Xtream Live TV',
+          category: liveCategoryNames.get(String(item.category_id ?? '')) || 'Xtream Live TV',
           kind: 'live',
           channelNumber: 200 + channels.length + idx,
           resolution: name.toLowerCase().includes('4k') ? '4K UHD' : 'HD',
@@ -428,7 +440,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       });
 
       const vodList = Array.isArray(vodJson.data) ? vodJson.data : [];
-      const importedMovies: MovieItem[] = vodList.slice(0, 200).map((item, idx) => {
+      const importedMovies: MovieItem[] = vodList.map((item, idx) => {
         const streamId = String(item.stream_id || idx + 1);
         const ext = String(item.container_extension || 'mp4');
         const name = String(item.name || `Film ${idx + 1}`);
@@ -440,7 +452,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           year: new Date().getFullYear(),
           duration: 'Feature',
           director: label,
-          category: 'Xtream Cinema',
+          category: vodCategoryNames.get(String(item.category_id ?? '')) || 'Xtream Cinema',
           kind: 'movie',
           resolution: 'HD',
           posterUrl: icon,
@@ -453,10 +465,10 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       });
 
       const seriesList = Array.isArray(seriesJson.data) ? seriesJson.data : [];
-      const importedSeries: SeriesItem[] = seriesList.slice(0, 60).map((item, idx) => ({
+      const importedSeries: SeriesItem[] = seriesList.map((item, idx) => ({
         id: `${sourceId}-ser-${String(item.series_id || idx + 1)}`,
         title: String(item.name || `Series ${idx + 1}`),
-        category: 'Xtream Series',
+        category: seriesCategoryNames.get(String(item.category_id ?? '')) || 'Xtream Series',
         year: Number(item.releaseDate?.toString().slice(0, 4)) || new Date().getFullYear(),
         posterUrl: typeof item.cover === 'string' ? item.cover : undefined,
         resolution: 'HD',
@@ -544,7 +556,6 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       const sourceId = `st-${Date.now()}`;
       const imported: Channel[] = raw
         .filter((ch) => typeof ch.cmd === 'string')
-        .slice(0, 400)
         .map((ch, idx) => {
           const cmd = String(ch.cmd).replace(/^ffmpeg\s+/i, '').trim();
           const name = String(ch.name || `Portal CH ${idx + 1}`);
