@@ -48,17 +48,19 @@ function getExpiryMeta(expiresAt: string | undefined, lang: AppLanguage): {
   label: string;
   tone: 'ok' | 'warn' | 'expired';
 } {
-  if (!expiresAt) {
+  const rawExpiry = String(expiresAt ?? '').trim();
+  const unknownExpiry = !rawExpiry || ['0', '-1', 'null', 'undefined', 'unknown', 'unlimited', 'none', 'n/a'].includes(rawExpiry.toLowerCase());
+  if (unknownExpiry) {
     return {label: lang === 'ar' ? 'مفتوح / غير محدد' : 'Unlimited / Open', tone: 'ok'};
   }
-  const asNum = Number(expiresAt);
+  const asNum = Number(rawExpiry);
   const date =
-    Number.isFinite(asNum) && asNum > 1000000000
+    Number.isFinite(asNum) && asNum > 0
       ? new Date(asNum > 100000000000 ? asNum : asNum * 1000)
-      : new Date(expiresAt);
+      : new Date(rawExpiry);
 
   if (Number.isNaN(date.getTime())) {
-    return {label: expiresAt, tone: 'ok'};
+    return {label: lang === 'ar' ? 'غير محدد' : 'Unknown', tone: 'ok'};
   }
   const days = Math.ceil((date.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
   if (days < 0) {
