@@ -866,6 +866,12 @@ export default function App() {
             onAddParsedSource={handleAddParsedSource}
             onUpdateSource={handleUpdateSource}
             onReplaceSourceContent={handleReplaceSourceContent}
+            onReplaceSourceChannels={(sourceId, newChannels) => {
+              setCustomChannels((prev) => [
+                ...prev.filter((channel) => channel.sourceId !== sourceId),
+                ...newChannels,
+              ]);
+            }}
             onApplyAiCategories={handleApplyAiCategories}
             onRemoveSource={handleRemoveSource}
           />
