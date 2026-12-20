@@ -85,6 +85,25 @@ function normalizeHttpUrl(raw: string): string {
   return `http://${trimmed}`;
 }
 
+function normalizeXtreamBaseUrl(raw: string): string {
+  const parsed = new URL(normalizeHttpUrl(raw));
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error('Xtream server must use HTTP or HTTPS.');
+  }
+  parsed.search = '';
+  parsed.hash = '';
+  parsed.pathname = parsed.pathname
+    .replace(/\/(player_api\.php|get\.php|xmltv\.php)$/i, '')
+    .replace(/\/+$/, '');
+  return parsed.toString().replace(/\/$/, '');
+}
+
+function apiDataOrThrow<T>(res: Response, payload: T & {error?: string}, label: string): T {
+  if (!res.ok) throw new Error(payload.error || `${label} failed (HTTP ${res.status}).`);
+  if (payload.error) throw new Error(payload.error);
+  return payload;
+}
+
 async function safeParseApiJson<T>(res: Response): Promise<T & {error?: string}> {
   const text = await res.text();
   try {
@@ -448,11 +467,21 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
         }),
       ]);
 
-      const liveCatJson = await safeParseApiJson<{data?: Array<{category_id?: string; category_name?: string}>}>(liveCatRes);
-      const vodCatJson = await safeParseApiJson<{data?: Array<{category_id?: string; category_name?: string}>}>(vodCatRes);
-      const liveJson = await safeParseApiJson<{data?: Array<Record<string, unknown>>}>(liveRes);
-      const vodJson = await safeParseApiJson<{data?: Array<Record<string, unknown>>}>(vodRes);
-      const seriesJson = await safeParseApiJson<{data?: Array<Record<string, unknown>>}>(seriesRes);
+      const [liveCatPayload, vodCatPayload, livePayload, vodPayload, seriesPayload] = await Promise.all([
+        safeParseApiJson<{data?: Array<{category_id?: string; category_name?: string}>}>(liveCatRes),
+        safeParseApiJson<{data?: Array<{category_id?: string; category_name?: string}>}>(vodCatRes),
+        safeParseApiJson<{data?: Array<Record<string, unknown>>}>(liveRes),
+        safeParseApiJson<{data?: Array<Record<string, unknown>>}>(vodRes),
+        safeParseApiJson<{data?: Array<Record<string, unknown>>}>(seriesRes),
+      ]);
+      const liveCatJson = apiDataOrThrow(liveCatRes, liveCatPayload, 'Live categories');
+      const vodCatJson = apiDataOrThrow(vodCatRes, vodCatPayload, 'VOD categories');
+      const liveJson = apiDataOrThrow(liveRes, livePayload, 'Live streams');
+      const vodJson = apiDataOrThrow(vodRes, vodPayload, 'VOD streams');
+      const seriesJson = apiDataOrThrow(seriesRes, seriesPayload, 'Series catalogue');
+      if (!Array.isArray(liveJson.data) || !Array.isArray(vodJson.data) || !Array.isArray(seriesJson.data)) {
+        throw new Error('Xtream server returned an incomplete catalogue response. No partial subscription was saved.');
+      }
 
       const liveCatMap = new Map<string, string>();
       if (Array.isArray(liveCatJson.data)) {
@@ -472,7 +501,11 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       }
 
       const sourceId = `xt-${Date.now()}`;
-      const cleanBase = serverUrl.replace(/\/+$/, '');
+      const cleanBase = normalizeXtreamBaseUrl(serverUrl);
+      const allowedFormats = Array.isArray(userInfo?.allowed_output_formats)
+        ? userInfo.allowed_output_formats.map((format) => String(format).toLowerCase())
+        : [];
+      const liveExtension = allowedFormats.includes('ts') && !allowedFormats.includes('m3u8') ? 'ts' : 'm3u8';
 
       const liveList = Array.isArray(liveJson.data) ? liveJson.data : [];
       const importedChannels: Channel[] = liveList.map((item, idx) => {
@@ -485,8 +518,10 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           id: `${sourceId}-live-${streamId}`,
           title: name,
           subtitle: label,
-          streamUrl: `${cleanBase}/live/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}.m3u8`,
-          backupStreamUrl: `${cleanBase}/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}`,
+          streamUrl: typeof item.direct_source === 'string' && /^https?:\/\//i.test(item.direct_source)
+            ? item.direct_source
+            : `${cleanBase}/live/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}.${liveExtension}`,
+          backupStreamUrl: `${cleanBase}/live/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}.${liveExtension === 'm3u8' ? 'ts' : 'm3u8'}`,
           posterUrl: icon,
           category: realCategory,
           kind: 'live',
@@ -520,7 +555,9 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           kind: 'movie',
           resolution: 'HD',
           posterUrl: icon,
-          streamUrl: `${cleanBase}/movie/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}.${ext}`,
+          streamUrl: typeof item.direct_source === 'string' && /^https?:\/\//i.test(item.direct_source)
+            ? item.direct_source
+            : `${cleanBase}/movie/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}.${ext}`,
           licenseNote: `Xtream Authorized · ${label}`,
           sourceName: label,
           sourceId,
