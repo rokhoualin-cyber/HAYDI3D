@@ -42,13 +42,37 @@ function isVodEntry(url: string, group: string): boolean {
   );
 }
 
+function* iterateLines(rawText: string): Generator<string> {
+  let start = 0;
+  while (start <= rawText.length) {
+    const end = rawText.indexOf('\n', start);
+    const line = end === -1 ? rawText.slice(start) : rawText.slice(start, end);
+    yield line.endsWith('\r') ? line.slice(0, -1) : line;
+    if (end === -1) break;
+    start = end + 1;
+  }
+}
+
+function resolvePlaylistEntry(rawUrl: string, sourceUrl?: string): string {
+  const value = rawUrl.trim();
+  if (/^https?:\/\//i.test(value)) return value;
+  if (!sourceUrl || !/^https?:\/\//i.test(sourceUrl)) return '';
+  try {
+    return new URL(value, sourceUrl).toString();
+  } catch {
+    return '';
+  }
+}
+
 export function parseM3UPlaylist(
   rawText: string,
   sourceId: string,
   sourceName: string,
-  startChannelNum = 100
+  startChannelNum = 100,
+  sourceUrl?: string
 ): ParsedM3UResult {
-  const lines = rawText.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
+  const channels: Channel[] = [];
+  const normalizedText = rawText.replace(/^\uFEFF/, '');
   const channels: Channel[] = [];
   const movies: MovieItem[] = [];
   let pendingMeta: {
@@ -60,8 +84,10 @@ export function parseM3UPlaylist(
   } | null = null;
   let channelNumber = startChannelNum;
 
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
+  let firstLine = true;
+  for (const rawLine of iterateLines(normalizedText)) {
+    const line = (firstLine ? rawLine.replace(/^\uFEFF/, '') : rawLine).trim();
+    firstLine = false;
     if (!line) continue;
 
     if (line.startsWith('#EXTINF:')) {
@@ -86,7 +112,8 @@ export function parseM3UPlaylist(
       continue;
     }
     if (line.startsWith('#')) continue;
-    if (!/^https?:\/\//i.test(line)) {
+    const streamUrl = resolvePlaylistEntry(line, sourceUrl);
+    if (!streamUrl) {
       pendingMeta = null;
       continue;
     }
@@ -98,7 +125,7 @@ export function parseM3UPlaylist(
     pendingMeta = null;
     const group = meta.group || 'Imported Playlist';
 
-    if (isVodEntry(line, group)) {
+    if (isVodEntry(streamUrl, group)) {
       movies.push({
         id: `${sourceId}-vod-${movies.length + 1}`,
         title: meta.name,
@@ -108,9 +135,9 @@ export function parseM3UPlaylist(
         director: sourceName,
         category: group,
         kind: 'movie',
-        resolution: line.toLowerCase().includes('4k') || meta.name.toLowerCase().includes('4k') ? '4K UHD' : 'HD',
+        resolution: streamUrl.toLowerCase().includes('4k') || meta.name.toLowerCase().includes('4k') ? '4K UHD' : 'HD',
         posterUrl: meta.logo,
-        streamUrl: line,
+        streamUrl,
         licenseNote: `Imported via ${sourceName}`,
         sourceName,
         sourceId,
@@ -123,14 +150,14 @@ export function parseM3UPlaylist(
       id: `${sourceId}-ch-${channelNumber}`,
       title: meta.name,
       subtitle: group,
-      streamUrl: line,
+      streamUrl,
       posterUrl: meta.logo,
       category: group,
       kind: 'live',
       channelNumber,
       resolution:
-        line.toLowerCase().includes('4k') ||
-        line.toLowerCase().includes('2160') ||
+        streamUrl.toLowerCase().includes('4k') ||
+        streamUrl.toLowerCase().includes('2160') ||
         meta.name.toLowerCase().includes('4k')
           ? '4K UHD'
           : 'HD',
