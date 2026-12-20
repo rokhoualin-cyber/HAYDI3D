@@ -204,16 +204,74 @@ async function nativeStalker(body: JsonRecord): Promise<Response> {
     } catch {
       // Expiry/profile information is optional and must not block playlist import.
     }
+    if (accountInfo.status === 'Blocked') {
+      return responseJson({error: 'The provider explicitly reports that this Stalker account/MAC is blocked.'}, 403);
+    }
+
+    const extractRows = (payload: unknown): unknown[] => {
+      if (!payload || typeof payload !== 'object') return [];
+      const root = payload as JsonRecord;
+      const js = (root.js && typeof root.js === 'object' ? root.js : root) as JsonRecord;
+      if (Array.isArray(js.data)) return js.data;
+      if (js.data && typeof js.data === 'object' && Array.isArray((js.data as JsonRecord).data)) {
+        return (js.data as JsonRecord).data as unknown[];
+      }
+      if (Array.isArray(root.data)) return root.data;
+      return [];
+    };
+
     const channelsUrl = new URL(activePath, origin);
     channelsUrl.searchParams.set('type', 'itv');
     channelsUrl.searchParams.set('action', 'get_all_channels');
     channelsUrl.searchParams.set('JsHttpRequest', '1-xml');
-    const channelResult = await nativeGetJson<JsonRecord>(channelsUrl.toString(), authHeaders, 60000);
-    const root = channelResult.data as JsonRecord;
-    const js = (root.js && typeof root.js === 'object' ? root.js : root) as JsonRecord;
-    const nested = js.data as JsonRecord | unknown[] | undefined;
-    const channels = Array.isArray(nested) ? nested : (nested && typeof nested === 'object' && Array.isArray((nested as JsonRecord).data) ? (nested as JsonRecord).data as unknown[] : []);
-    return responseJson({channels, tokenPresent: true, accountInfo, latencyMs: channelResult.latencyMs || latencyMs});
+    let channels: unknown[] = [];
+    let catalogueLatency = latencyMs;
+    try {
+      const channelResult = await nativeGetJson<JsonRecord>(channelsUrl.toString(), authHeaders, 90000);
+      channels = extractRows(channelResult.data);
+      catalogueLatency = channelResult.latencyMs || catalogueLatency;
+    } catch {
+      // Older Ministra portals do not implement get_all_channels; use ordered-list pagination below.
+    }
+
+    if (channels.length === 0) {
+      const seenPages = new Set<string>();
+      const seenIds = new Set<string>();
+      const paged: unknown[] = [];
+      for (let page = 1; ; page += 1) {
+        const pageUrl = new URL(activePath, origin);
+        pageUrl.searchParams.set('type', 'itv');
+        pageUrl.searchParams.set('action', 'get_ordered_list');
+        pageUrl.searchParams.set('p', String(page));
+        pageUrl.searchParams.set('JsHttpRequest', '1-xml');
+        const result = await nativeGetJson<JsonRecord>(pageUrl.toString(), authHeaders, 90000);
+        catalogueLatency = result.latencyMs || catalogueLatency;
+        const rows = extractRows(result.data);
+        if (rows.length === 0) break;
+        const fingerprint = rows.map((row) => {
+          const item = row && typeof row === 'object' ? row as JsonRecord : {};
+          return String(item.id || item.name || '');
+        }).join('|');
+        if (!fingerprint || seenPages.has(fingerprint)) break;
+        seenPages.add(fingerprint);
+        let added = 0;
+        for (const row of rows) {
+          const item = row && typeof row === 'object' ? row as JsonRecord : {};
+          const id = String(item.id || item.ch_id || item.name || '');
+          if (!id || seenIds.has(id)) continue;
+          seenIds.add(id);
+          paged.push(row);
+          added += 1;
+        }
+        if (added === 0) break;
+      }
+      channels = paged;
+    }
+
+    if (channels.length === 0) {
+      return responseJson({error: 'Stalker authenticated successfully, but the provider returned an empty Live TV catalogue.'}, 422);
+    }
+    return responseJson({channels, tokenPresent: true, accountInfo, latencyMs: catalogueLatency});
   } catch (error) {
     return responseJson({error: error instanceof Error ? error.message : 'Stalker portal connection failed.'}, 502);
   }
