@@ -41,6 +41,7 @@ interface SourcesViewProps {
     newSeries?: SeriesItem[]
   ) => void;
   onReplaceSourceChannels: (sourceId: string, newChannels: Channel[]) => void;
+  onStoreXtreamCredentials: (credentials: {sourceId: string; serverUrl: string; username: string; password: string}) => void;
   onApplyAiCategories: (updates: {id: string; category: string}[]) => void;
   onRemoveSource: (sourceId: string) => void;
 }
@@ -140,6 +141,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
   onUpdateSource,
   onReplaceSourceContent,
   onReplaceSourceChannels,
+  onStoreXtreamCredentials,
   onApplyAiCategories,
   onRemoveSource,
 }) => {
@@ -650,6 +652,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       const seriesList = Array.isArray(seriesJson.data) ? seriesJson.data : [];
       const importedSeries: SeriesItem[] = seriesList.map((item, idx) => ({
         id: `${sourceId}-ser-${String(item.series_id || idx + 1)}`,
+        providerId: String(item.series_id || idx + 1),
         title: String(item.name || `Series ${idx + 1}`),
         category: 'Xtream Series',
         year: Number(item.releaseDate?.toString().slice(0, 4)) || new Date().getFullYear(),
@@ -684,6 +687,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       };
 
       onAddParsedSource(srcRecord, importedChannels, importedMovies, importedSeries);
+      onStoreXtreamCredentials({sourceId, serverUrl: cleanBase, username, password});
       setStatusMsg({
         kind: 'ok',
         text: isAr
