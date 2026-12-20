@@ -211,7 +211,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     ): boolean => {
       const sourceId = meta?.replaceSourceId || `m3u-${Date.now()}`;
       const cleanName = name.trim() || (isAr ? 'اشتراك M3U مصرح' : 'Authorized M3U Playlist');
-      const parsed = parseM3UPlaylist(rawText, sourceId, cleanName, 100 + channels.length);
+      const parsed = parseM3UPlaylist(rawText, sourceId, cleanName, 100 + channels.length, meta?.url);
 
       if (parsed.channels.length === 0 && parsed.movies.length === 0) {
         setStatusMsg({
