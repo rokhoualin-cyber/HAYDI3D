@@ -3,7 +3,7 @@ name: Build HAYDI3D Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, fix/haydi3d-iptv-native-subscriptions]
     paths:
       - 'src/**'
       - 'public/**'
