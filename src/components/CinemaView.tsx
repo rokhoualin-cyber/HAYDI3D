@@ -10,6 +10,7 @@ interface CinemaViewProps {
   initialSection?: 'movies' | 'series';
   onPlayMedia: (media: PlayableMedia) => void;
   onToggleFavorite: (id: string) => void;
+  onLoadSeriesEpisodes?: (item: SeriesItem) => Promise<import('../types/iptv').SeriesEpisode[]>;
 }
 
 interface GenreChip {
@@ -54,6 +55,7 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
   initialSection = 'movies',
   onPlayMedia,
   onToggleFavorite,
+  onLoadSeriesEpisodes,
 }) => {
   const isAr = language === 'ar';
   const [section, setSection] = useState<'movies' | 'series'>(initialSection);
@@ -61,6 +63,8 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
   const [query, setQuery] = useState('');
   const [activeSeries, setActiveSeries] = useState<SeriesItem | null>(null);
   const [selectedSeason, setSelectedSeason] = useState<number>(1);
+  const [seriesLoadingId, setSeriesLoadingId] = useState<string | null>(null);
+  const [seriesLoadError, setSeriesLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     setSection(initialSection);
@@ -124,10 +128,26 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
     });
   }, [series, favoriteIds, selectedGenre, activeChip, query]);
 
-  const openSeriesDetail = (item: SeriesItem) => {
+  const openSeriesDetail = async (item: SeriesItem) => {
     setActiveSeries(item);
+    setSeriesLoadError(null);
     const firstSeason = item.episodes[0]?.season || 1;
     setSelectedSeason(firstSeason);
+    if (item.episodes.length > 0 || !onLoadSeriesEpisodes) return;
+    setSeriesLoadingId(item.id);
+    try {
+      const episodes = await onLoadSeriesEpisodes(item);
+      if (episodes.length === 0) {
+        setSeriesLoadError(isAr ? 'لم يرجع السيرفر أي حلقات لهذا المسلسل.' : 'The provider returned no episodes for this series.');
+        return;
+      }
+      setActiveSeries({...item, episodes});
+      setSelectedSeason(episodes[0]?.season || 1);
+    } catch (error) {
+      setSeriesLoadError(error instanceof Error ? error.message : (isAr ? 'تعذر تحميل الحلقات.' : 'Unable to load series episodes.'));
+    } finally {
+      setSeriesLoadingId(null);
+    }
   };
 
   return (
@@ -436,6 +456,15 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
             </div>
 
             <div className="p-6 overflow-y-auto space-y-3">
+              {seriesLoadingId === activeSeries.id && (
+                <p className="text-sm text-[#D4AF37]">{isAr ? 'جارٍ تحميل مواسم وحلقات المسلسل…' : 'Loading seasons and episodes…'}</p>
+              )}
+              {seriesLoadError && (
+                <p role="alert" className="text-sm text-red-300">{seriesLoadError}</p>
+              )}
+              {activeSeries.episodes.length === 0 && seriesLoadingId !== activeSeries.id && !seriesLoadError && (
+                <p className="text-sm text-[#B5AEA0]">{isAr ? 'لا توجد حلقات محمّلة بعد.' : 'No episodes are loaded yet.'}</p>
+              )}
               {activeSeries.episodes
                 .filter((ep) => ep.season === selectedSeason)
                 .map((ep) => (

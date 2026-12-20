@@ -19,6 +19,7 @@ import {
 import {AppLanguage, Channel, MovieItem, PlaylistSource, SeriesItem} from '../types/iptv';
 import {generateSampleM3U, parseM3UPlaylist} from '../utils/m3uParser';
 import {getTranslations} from '../utils/i18n';
+import {fetchIptvApi} from '../utils/iptvApi';
 
 interface SourcesViewProps {
   language: AppLanguage;
@@ -39,6 +40,8 @@ interface SourcesViewProps {
     newMovies: MovieItem[],
     newSeries?: SeriesItem[]
   ) => void;
+  onReplaceSourceChannels: (sourceId: string, newChannels: Channel[]) => void;
+  onStoreXtreamCredentials: (credentials: {sourceId: string; serverUrl: string; username: string; password: string}) => void;
   onApplyAiCategories: (updates: {id: string; category: string}[]) => void;
   onRemoveSource: (sourceId: string) => void;
 }
@@ -47,17 +50,19 @@ function getExpiryMeta(expiresAt: string | undefined, lang: AppLanguage): {
   label: string;
   tone: 'ok' | 'warn' | 'expired';
 } {
-  if (!expiresAt) {
+  const rawExpiry = String(expiresAt ?? '').trim();
+  const unknownExpiry = !rawExpiry || ['0', '-1', 'null', 'undefined', 'unknown', 'unlimited', 'none', 'n/a'].includes(rawExpiry.toLowerCase());
+  if (unknownExpiry) {
     return {label: lang === 'ar' ? 'مفتوح / غير محدد' : 'Unlimited / Open', tone: 'ok'};
   }
-  const asNum = Number(expiresAt);
+  const asNum = Number(rawExpiry);
   const date =
-    Number.isFinite(asNum) && asNum > 1000000000
+    Number.isFinite(asNum) && asNum > 0
       ? new Date(asNum > 100000000000 ? asNum : asNum * 1000)
-      : new Date(expiresAt);
+      : new Date(rawExpiry);
 
   if (Number.isNaN(date.getTime())) {
-    return {label: expiresAt, tone: 'ok'};
+    return {label: lang === 'ar' ? 'غير محدد' : 'Unknown', tone: 'ok'};
   }
   const days = Math.ceil((date.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
   if (days < 0) {
@@ -82,6 +87,37 @@ function normalizeHttpUrl(raw: string): string {
   return `http://${trimmed}`;
 }
 
+function normalizeXtreamBaseUrl(raw: string): string {
+  const parsed = new URL(normalizeHttpUrl(raw));
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error('Xtream server must use HTTP or HTTPS.');
+  }
+  parsed.search = '';
+  parsed.hash = '';
+  parsed.pathname = parsed.pathname
+    .replace(/\/(player_api\.php|get\.php|xmltv\.php)$/i, '')
+    .replace(/\/+$/, '');
+  return parsed.toString().replace(/\/$/, '');
+}
+
+function normalizeStalkerCommand(raw: string, portalUrl: string): string {
+  let command = raw.trim().replace(/^(ffrt|ffmpeg|auto|solution)\s+/i, '').trim();
+  if (command.startsWith('/')) {
+    try {
+      command = new URL(command, portalUrl).toString();
+    } catch {
+      return '';
+    }
+  }
+  return command;
+}
+
+function apiDataOrThrow<T>(res: Response, payload: T & {error?: string}, label: string): T {
+  if (!res.ok) throw new Error(payload.error || `${label} failed (HTTP ${res.status}).`);
+  if (payload.error) throw new Error(payload.error);
+  return payload;
+}
+
 async function safeParseApiJson<T>(res: Response): Promise<T & {error?: string}> {
   const text = await res.text();
   try {
@@ -104,6 +140,8 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
   onAddParsedSource,
   onUpdateSource,
   onReplaceSourceContent,
+  onReplaceSourceChannels,
+  onStoreXtreamCredentials,
   onApplyAiCategories,
   onRemoveSource,
 }) => {
@@ -189,9 +227,9 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     ): boolean => {
       const sourceId = meta?.replaceSourceId || `m3u-${Date.now()}`;
       const cleanName = name.trim() || (isAr ? 'اشتراك M3U مصرح' : 'Authorized M3U Playlist');
-      const parsed = parseM3UPlaylist(rawText, sourceId, cleanName, 100 + channels.length);
+      const parsed = parseM3UPlaylist(rawText, sourceId, cleanName, 100 + channels.length, meta?.url);
 
-      if (parsed.channels.length === 0 && parsed.movies.length === 0) {
+      if (parsed.channels.length === 0 && parsed.movies.length === 0 && parsed.series.length === 0) {
         setStatusMsg({
           kind: 'err',
           text: isAr
@@ -208,7 +246,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
         url: meta?.url,
         channelCount: parsed.channels.length,
         vodCount: parsed.movies.length,
-        seriesCount: 0,
+        seriesCount: parsed.series.length,
         addedAt: new Date().toLocaleDateString(),
         lastSyncedAt: new Date().toLocaleTimeString(),
         accountStatus: 'Active',
@@ -219,16 +257,16 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       };
 
       if (meta?.replaceSourceId) {
-        onReplaceSourceContent(sourceRecord, parsed.channels, parsed.movies);
+        onReplaceSourceContent(sourceRecord, parsed.channels, parsed.movies, parsed.series);
       } else {
-        onAddParsedSource(sourceRecord, parsed.channels, parsed.movies);
+        onAddParsedSource(sourceRecord, parsed.channels, parsed.movies, parsed.series);
       }
 
       setStatusMsg({
         kind: 'ok',
         text: isAr
-          ? `تم استيراد ${parsed.channels.length} قناة و ${parsed.movies.length} فيلم من "${cleanName}".`
-          : `Imported ${parsed.channels.length} channels and ${parsed.movies.length} VOD titles from "${cleanName}".`,
+          ? `تم استيراد ${parsed.channels.length} قناة و ${parsed.movies.length} فيلم و ${parsed.series.length} مسلسل من "${cleanName}".`
+          : `Imported ${parsed.channels.length} channels, ${parsed.movies.length} VOD titles and ${parsed.series.length} series from "${cleanName}".`,
       });
 
       if (autoAiEnabled && parsed.channels.length > 0) {
@@ -252,7 +290,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     setBusy(true);
     setStatusMsg(null);
     try {
-      const res = await fetch('/api/iptv/fetch-m3u', {
+      const res = await fetchIptvApi('/api/iptv/fetch-m3u', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({url: normalized}),
@@ -287,7 +325,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       setProbingId(src.id);
       setStatusMsg(null);
       try {
-        const res = await fetch('/api/iptv/fetch-m3u', {
+        const res = await fetchIptvApi('/api/iptv/fetch-m3u', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({url: src.url}),
@@ -314,12 +352,79 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       return;
     }
 
+    if (src.type === 'stalker' && src.url && src.mac) {
+      setProbingId(src.id);
+      setStatusMsg(null);
+      try {
+        const res = await fetchIptvApi('/api/iptv/stalker', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({portalUrl: src.url, mac: src.mac}),
+        });
+        const json = await safeParseApiJson<{
+          channels?: Array<Record<string, unknown>>;
+          accountInfo?: {expireDate?: string; status?: string};
+          latencyMs?: number;
+        }>(res);
+        if (!res.ok) throw new Error(json.error || `Stalker refresh failed (HTTP ${res.status}).`);
+        const raw = Array.isArray(json.channels) ? json.channels : [];
+        const refreshed: Channel[] = raw
+          .filter((item) => typeof item.cmd === 'string' && String(item.cmd).trim().length > 0)
+          .map((item, idx) => {
+            const cmd = normalizeStalkerCommand(String(item.cmd), src.url || '');
+            const title = String(item.name || `Portal CH ${idx + 1}`);
+            return {
+              id: `${src.id}-ch-${String(item.id || idx + 1)}`,
+              title,
+              subtitle: src.name,
+              streamUrl: cmd,
+              posterUrl: typeof item.logo === 'string' ? item.logo : undefined,
+              category: String(item.tv_genre_title || item.category_name || 'Stalker Portal'),
+              kind: 'live',
+              channelNumber: 400 + idx,
+              resolution: 'HD',
+              programNow: `${title} · Live`,
+              programNext: 'Portal EPG',
+              licenseNote: `Stalker Authorized · ${src.mac}`,
+              sourceName: src.name,
+              sourceId: src.id,
+            };
+          });
+        if (refreshed.length === 0) throw new Error('Stalker authenticated, but the provider returned no Live TV channels.');
+        const updated: PlaylistSource = {
+          ...src,
+          channelCount: refreshed.length,
+          accountStatus: json.accountInfo?.status || 'Connected',
+          expiresAt: json.accountInfo?.expireDate || undefined,
+          latencyMs: json.latencyMs,
+          lastSyncedAt: new Date().toLocaleTimeString(),
+          enabled: true,
+        };
+        // Stalker refresh currently returns Live TV only. Preserve this source's
+        // existing VOD and series catalogues instead of replacing them with empty arrays.
+        onReplaceSourceChannels(src.id, refreshed);
+        onUpdateSource(src.id, updated);
+        setStatusMsg({
+          kind: 'ok',
+          text: isAr
+            ? `تم تحديث بوابة Stalker "${src.name}" وجلب ${refreshed.length} قناة.`
+            : `Stalker "${src.name}" refreshed: ${refreshed.length} channels loaded.`,
+        });
+      } catch (err) {
+        onUpdateSource(src.id, {accountStatus: 'Sync Error'});
+        setStatusMsg({kind: 'err', text: err instanceof Error ? err.message : 'Unable to refresh Stalker portal.'});
+      } finally {
+        setProbingId(null);
+      }
+      return;
+    }
+
     // Health check probe for any source with a URL
     const probeTarget = src.url || channels.find((c) => c.sourceId === src.id)?.streamUrl;
     if (!probeTarget) return;
     setProbingId(src.id);
     try {
-      const res = await fetch('/api/iptv/check-stream', {
+      const res = await fetchIptvApi('/api/iptv/check-stream', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({url: probeTarget}),
@@ -387,7 +492,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     setStatusMsg(null);
 
     try {
-      const authRes = await fetch('/api/iptv/xtream', {
+      const authRes = await fetchIptvApi('/api/iptv/xtream', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({serverUrl, username, password}),
@@ -401,6 +506,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
             active_cons?: string | number;
             max_connections?: string | number;
             is_trial?: string | number;
+            allowed_output_formats?: string[];
           };
         };
         latencyMs?: number;
@@ -409,7 +515,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
         throw new Error(authJson.error || 'Xtream authentication failed.');
       }
       const userInfo = authJson.data.user_info;
-      if (userInfo?.auth === 0) {
+      if (String(userInfo?.auth) === '0') {
         throw new Error(
           isAr
             ? 'رفض السيرفر اسم المستخدم أو كلمة المرور.'
@@ -418,38 +524,48 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       }
 
       const [liveCatRes, vodCatRes, liveRes, vodRes, seriesRes] = await Promise.all([
-        fetch('/api/iptv/xtream', {
+        fetchIptvApi('/api/iptv/xtream', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({serverUrl, username, password, action: 'get_live_categories'}),
         }),
-        fetch('/api/iptv/xtream', {
+        fetchIptvApi('/api/iptv/xtream', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({serverUrl, username, password, action: 'get_vod_categories'}),
         }),
-        fetch('/api/iptv/xtream', {
+        fetchIptvApi('/api/iptv/xtream', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({serverUrl, username, password, action: 'get_live_streams'}),
         }),
-        fetch('/api/iptv/xtream', {
+        fetchIptvApi('/api/iptv/xtream', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({serverUrl, username, password, action: 'get_vod_streams'}),
         }),
-        fetch('/api/iptv/xtream', {
+        fetchIptvApi('/api/iptv/xtream', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({serverUrl, username, password, action: 'get_series'}),
         }),
       ]);
 
-      const liveCatJson = await safeParseApiJson<{data?: Array<{category_id?: string; category_name?: string}>}>(liveCatRes);
-      const vodCatJson = await safeParseApiJson<{data?: Array<{category_id?: string; category_name?: string}>}>(vodCatRes);
-      const liveJson = await safeParseApiJson<{data?: Array<Record<string, unknown>>}>(liveRes);
-      const vodJson = await safeParseApiJson<{data?: Array<Record<string, unknown>>}>(vodRes);
-      const seriesJson = await safeParseApiJson<{data?: Array<Record<string, unknown>>}>(seriesRes);
+      const [liveCatPayload, vodCatPayload, livePayload, vodPayload, seriesPayload] = await Promise.all([
+        safeParseApiJson<{data?: Array<{category_id?: string; category_name?: string}>}>(liveCatRes),
+        safeParseApiJson<{data?: Array<{category_id?: string; category_name?: string}>}>(vodCatRes),
+        safeParseApiJson<{data?: Array<Record<string, unknown>>}>(liveRes),
+        safeParseApiJson<{data?: Array<Record<string, unknown>>}>(vodRes),
+        safeParseApiJson<{data?: Array<Record<string, unknown>>}>(seriesRes),
+      ]);
+      const liveCatJson = apiDataOrThrow(liveCatRes, liveCatPayload, 'Live categories');
+      const vodCatJson = apiDataOrThrow(vodCatRes, vodCatPayload, 'VOD categories');
+      const liveJson = apiDataOrThrow(liveRes, livePayload, 'Live streams');
+      const vodJson = apiDataOrThrow(vodRes, vodPayload, 'VOD streams');
+      const seriesJson = apiDataOrThrow(seriesRes, seriesPayload, 'Series catalogue');
+      if (!Array.isArray(liveJson.data) || !Array.isArray(vodJson.data) || !Array.isArray(seriesJson.data)) {
+        throw new Error('Xtream server returned an incomplete catalogue response. No partial subscription was saved.');
+      }
 
       const liveCatMap = new Map<string, string>();
       if (Array.isArray(liveCatJson.data)) {
@@ -469,10 +585,14 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       }
 
       const sourceId = `xt-${Date.now()}`;
-      const cleanBase = serverUrl.replace(/\/+$/, '');
+      const cleanBase = normalizeXtreamBaseUrl(serverUrl);
+      const allowedFormats = Array.isArray(userInfo?.allowed_output_formats)
+        ? userInfo.allowed_output_formats.map((format) => String(format).toLowerCase())
+        : [];
+      const liveExtension = allowedFormats.includes('ts') && !allowedFormats.includes('m3u8') ? 'ts' : 'm3u8';
 
       const liveList = Array.isArray(liveJson.data) ? liveJson.data : [];
-      const importedChannels: Channel[] = liveList.slice(0, 400).map((item, idx) => {
+      const importedChannels: Channel[] = liveList.map((item, idx) => {
         const streamId = String(item.stream_id || idx + 1);
         const name = String(item.name || `Channel ${idx + 1}`);
         const icon = typeof item.stream_icon === 'string' ? item.stream_icon : undefined;
@@ -482,8 +602,10 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           id: `${sourceId}-live-${streamId}`,
           title: name,
           subtitle: label,
-          streamUrl: `${cleanBase}/live/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}.m3u8`,
-          backupStreamUrl: `${cleanBase}/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}`,
+          streamUrl: typeof item.direct_source === 'string' && /^https?:\/\//i.test(item.direct_source)
+            ? item.direct_source
+            : `${cleanBase}/live/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}.${liveExtension}`,
+          backupStreamUrl: `${cleanBase}/live/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}.${liveExtension === 'm3u8' ? 'ts' : 'm3u8'}`,
           posterUrl: icon,
           category: realCategory,
           kind: 'live',
@@ -499,7 +621,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       });
 
       const vodList = Array.isArray(vodJson.data) ? vodJson.data : [];
-      const importedMovies: MovieItem[] = vodList.slice(0, 200).map((item, idx) => {
+      const importedMovies: MovieItem[] = vodList.map((item, idx) => {
         const streamId = String(item.stream_id || idx + 1);
         const ext = String(item.container_extension || 'mp4');
         const name = String(item.name || `Film ${idx + 1}`);
@@ -517,7 +639,9 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           kind: 'movie',
           resolution: 'HD',
           posterUrl: icon,
-          streamUrl: `${cleanBase}/movie/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}.${ext}`,
+          streamUrl: typeof item.direct_source === 'string' && /^https?:\/\//i.test(item.direct_source)
+            ? item.direct_source
+            : `${cleanBase}/movie/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}.${ext}`,
           licenseNote: `Xtream Authorized · ${label}`,
           sourceName: label,
           sourceId,
@@ -526,8 +650,9 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       });
 
       const seriesList = Array.isArray(seriesJson.data) ? seriesJson.data : [];
-      const importedSeries: SeriesItem[] = seriesList.slice(0, 60).map((item, idx) => ({
+      const importedSeries: SeriesItem[] = seriesList.map((item, idx) => ({
         id: `${sourceId}-ser-${String(item.series_id || idx + 1)}`,
+        providerId: String(item.series_id || idx + 1),
         title: String(item.name || `Series ${idx + 1}`),
         category: 'Xtream Series',
         year: Number(item.releaseDate?.toString().slice(0, 4)) || new Date().getFullYear(),
@@ -562,6 +687,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       };
 
       onAddParsedSource(srcRecord, importedChannels, importedMovies, importedSeries);
+      onStoreXtreamCredentials({sourceId, serverUrl: cleanBase, username, password});
       setStatusMsg({
         kind: 'ok',
         text: isAr
@@ -597,7 +723,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     setStatusMsg(null);
 
     try {
-      const res = await fetch('/api/iptv/stalker', {
+      const res = await fetchIptvApi('/api/iptv/stalker', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({portalUrl, mac}),
@@ -616,16 +742,16 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       const sourceId = `st-${Date.now()}`;
       const imported: Channel[] = raw
         .filter((ch) => typeof ch.cmd === 'string')
-        .slice(0, 400)
         .map((ch, idx) => {
-          const cmd = String(ch.cmd).replace(/^ffmpeg\s+/i, '').trim();
+          const cmd = normalizeStalkerCommand(String(ch.cmd), portalUrl);
           const name = String(ch.name || `Portal CH ${idx + 1}`);
           return {
             id: `${sourceId}-ch-${idx + 1}`,
             title: name,
             subtitle: label,
             streamUrl: cmd,
-            category: 'Stalker Portal',
+            posterUrl: typeof ch.screenshot_uri === 'string' ? ch.screenshot_uri : (typeof ch.logo === 'string' ? ch.logo : undefined),
+            category: String(ch.tv_genre_title || ch.category_name || ch.genre || 'Stalker Portal'),
             kind: 'live',
             channelNumber: 400 + channels.length + idx,
             resolution: 'HD',
@@ -735,7 +861,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           setPairStatus('received');
           const p = data.payload;
           if (p.type === 'm3u') {
-            const m3uRes = await fetch('/api/iptv/fetch-m3u', {
+            const m3uRes = await fetchIptvApi('/api/iptv/fetch-m3u', {
               method: 'POST',
               headers: {'Content-Type': 'application/json'},
               body: JSON.stringify({url: p.url}),

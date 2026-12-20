@@ -1,9 +1,10 @@
+# HAYDI3D IPTV subscription repair verification
 name: Build HAYDI3D Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, fix/haydi3d-iptv-native-subscriptions]
     paths:
       - 'src/**'
       - 'public/**'
@@ -50,6 +51,43 @@ jobs:
           rm -rf android
           npx cap add android
           npx cap sync android
+
+      - name: Apply HAYDI3D launcher icons for Android phone and TV
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+          source = Image.open("public/pwa-512x512.png").convert("RGBA")
+          res = Path("android/app/src/main/res")
+          for density, size in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]:
+              folder = res / f"mipmap-{density}"
+              folder.mkdir(parents=True, exist_ok=True)
+              icon = source.resize((size,size), Image.Resampling.LANCZOS)
+              icon.save(folder / "ic_launcher.png")
+              round_icon = icon.copy()
+              mask = Image.new("L", (size,size), 0)
+              ImageDraw.Draw(mask).ellipse((0,0,size-1,size-1), fill=255)
+              round_icon.putalpha(mask)
+              round_icon.save(folder / "ic_launcher_round.png")
+          # Remove Capacitor's generated adaptive-icon XML so Android 8+ uses
+          # the HAYDI3D raster launcher artwork generated above.
+          adaptive_dir = res / "mipmap-anydpi-v26"
+          for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              adaptive_file = adaptive_dir / name
+              if adaptive_file.exists():
+                  adaptive_file.unlink()
+          banner_dir = res / "drawable-nodpi"
+          banner_dir.mkdir(parents=True, exist_ok=True)
+          banner = Image.new("RGB", (320,180), (7,7,9))
+          mark = source.resize((136,136), Image.Resampling.LANCZOS)
+          banner.paste(mark, (18,22), mark)
+          banner.save(banner_dir / "tv_banner.png")
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          xml = manifest.read_text()
+          xml = xml.replace('android:banner="@mipmap/ic_launcher"', 'android:banner="@drawable/tv_banner"')
+          manifest.write_text(xml)
+          PY
 
       - name: Enable Android TV, cleartext streams, and official app queries
         run: |

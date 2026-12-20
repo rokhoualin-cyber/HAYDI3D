@@ -8,6 +8,7 @@ import {
   OfficialServiceLink,
   PlayableMedia,
   PlaylistSource,
+  SeriesEpisode,
   SeriesItem,
   UserProfile,
 } from './types/iptv';
@@ -47,6 +48,7 @@ import {IslamicView} from './components/IslamicView';
 import {SplashIntro} from './components/SplashIntro';
 import {ALL_60_BACKGROUNDS, SECTION_3D_BACKGROUNDS} from './data/backgrounds3d';
 import {PlatformMapping, PlatformMappingsMap} from './utils/platformMatcher';
+import {fetchIptvApi} from './utils/iptvApi';
 
 const STORAGE_KEYS = {
   sources: 'haydi3d_sources_v2',
@@ -153,6 +155,7 @@ export default function App() {
     ...loadJson<Partial<AppSettings>>(STORAGE_KEYS.settings, {}),
   }));
 
+  const [xtreamCredentials, setXtreamCredentials] = useState<Record<string, {serverUrl: string; username: string; password: string}>>({});
   const [playingMedia, setPlayingMedia] = useState<PlayableMedia | null>(null);
   const [activePlatform, setActivePlatform] = useState<OfficialServiceLink | null>(null);
   const [platformMappings, setPlatformMappings] = useState<PlatformMappingsMap>(() =>
@@ -450,6 +453,53 @@ export default function App() {
     []
   );
 
+  const handleLoadXtreamSeriesEpisodes = useCallback(async (item: SeriesItem): Promise<SeriesEpisode[]> => {
+    const credentials = xtreamCredentials[item.sourceId];
+    if (!credentials || !item.providerId) {
+      throw new Error(settings.language === 'ar'
+        ? 'أعد ربط اشتراك Xtream لتحميل حلقات هذا المسلسل. بيانات الدخول لا تُحفظ في التخزين المحلي.'
+        : 'Reconnect this Xtream source to load episodes. Credentials are intentionally not stored on this device.');
+    }
+    const response = await fetchIptvApi('/api/iptv/xtream', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({...credentials, action: 'get_series_info', streamId: item.providerId}),
+    });
+    const payload = await response.json() as {
+      data?: {episodes?: Record<string, Array<Record<string, unknown>>>};
+      error?: string;
+    };
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.error || `Xtream series details failed (HTTP ${response.status}).`);
+    }
+    const episodes: SeriesEpisode[] = Object.entries(payload.data.episodes || {}).flatMap(([seasonKey, rows]) => {
+      const season = Number(seasonKey) || 1;
+      return rows.map((episode, index) => {
+        const info = episode.info && typeof episode.info === 'object' ? episode.info as Record<string, unknown> : {};
+        const episodeId = String(episode.id || episode.stream_id || `${season}-${index + 1}`);
+        const episodeNumber = Number(episode.episode_num || episode.episode || index + 1) || index + 1;
+        const rawExtension = String(episode.container_extension || 'mp4');
+        const extension = rawExtension.startsWith('.') ? rawExtension.slice(1) : rawExtension;
+        const directCandidate = typeof episode.direct_source === 'string' ? episode.direct_source.trim() : '';
+        const direct = directCandidate.startsWith('http://') || directCandidate.startsWith('https://') ? directCandidate : '';
+        let serverBase = credentials.serverUrl;
+        while (serverBase.endsWith('/')) serverBase = serverBase.slice(0, -1);
+        const streamUrl = direct || `${serverBase}/series/${encodeURIComponent(credentials.username)}/${encodeURIComponent(credentials.password)}/${encodeURIComponent(episodeId)}.${extension}`;
+        return {
+          id: `${item.id}-s${season}-e${episodeNumber}-${episodeId}`,
+          season,
+          episodeNumber,
+          title: String(episode.title || episode.name || `Episode ${episodeNumber}`),
+          duration: String(info.duration || info.duration_secs || ''),
+          streamUrl,
+          description: String(info.plot || episode.plot || ''),
+        };
+      });
+    }).sort((left, right) => left.season - right.season || left.episodeNumber - right.episodeNumber);
+    setCustomSeries((prev) => prev.map((series) => series.id === item.id ? {...series, episodes} : series));
+    return episodes;
+  }, [xtreamCredentials, settings.language]);
+
   const handleUpdateSource = useCallback((sourceId: string, patch: Partial<PlaylistSource>) => {
     setSources((prev) => prev.map((s) => (s.id === sourceId ? {...s, ...patch} : s)));
   }, []);
@@ -480,6 +530,11 @@ export default function App() {
   }, []);
 
   const handleRemoveSource = useCallback((sourceId: string) => {
+    setXtreamCredentials((prev) => {
+      const next = {...prev};
+      delete next[sourceId];
+      return next;
+    });
     setSources((prev) => prev.filter((s) => s.id !== sourceId));
     setCustomChannels((prev) => prev.filter((c) => c.sourceId !== sourceId));
     setCustomMovies((prev) => prev.filter((m) => m.sourceId !== sourceId));
@@ -753,6 +808,7 @@ export default function App() {
             initialSection={activeTab}
             onPlayMedia={handlePlayMedia}
             onToggleFavorite={handleToggleFavorite}
+            onLoadSeriesEpisodes={handleLoadXtreamSeriesEpisodes}
           />
         )}
 
@@ -866,6 +922,15 @@ export default function App() {
             onAddParsedSource={handleAddParsedSource}
             onUpdateSource={handleUpdateSource}
             onReplaceSourceContent={handleReplaceSourceContent}
+            onReplaceSourceChannels={(sourceId, newChannels) => {
+              setCustomChannels((prev) => [
+                ...prev.filter((channel) => channel.sourceId !== sourceId),
+                ...newChannels,
+              ]);
+            }}
+            onStoreXtreamCredentials={(credentials) => {
+              setXtreamCredentials((prev) => ({...prev, [credentials.sourceId]: credentials}));
+            }}
             onApplyAiCategories={handleApplyAiCategories}
             onRemoveSource={handleRemoveSource}
           />

@@ -88,6 +88,7 @@ export interface SeriesItem {
   licenseNote: string;
   description: string;
   sourceId: string;
+  providerId?: string;
   episodes: SeriesEpisode[];
 }
 
