@@ -70,7 +70,7 @@ export function parseM3UPlaylist(
       const catchupValue = extractAttr(meta, 'catchup');
       const catchupDays = extractAttr(meta, 'catchup-days');
       pendingMeta = {
-        name: title || tvgName || \`Channel \${channelNumber}\`,
+        name: title || tvgName || `Channel ${channelNumber}`,
         logo: extractAttr(meta, 'tvg-logo') || undefined,
         group: extractAttr(meta, 'group-title') || 'Imported Playlist',
         tvgId: extractAttr(meta, 'tvg-id') || undefined,
@@ -92,7 +92,7 @@ export function parseM3UPlaylist(
     }
 
     const meta = pendingMeta ?? {
-      name: \`Stream \${channelNumber}\`,
+      name: `Stream ${channelNumber}`,
       group: 'Imported Playlist',
     };
     pendingMeta = null;
@@ -100,7 +100,7 @@ export function parseM3UPlaylist(
 
     if (isVodEntry(line, group)) {
       movies.push({
-        id: \`\${sourceId}-vod-\${movies.length + 1}\`,
+        id: `${sourceId}-vod-${movies.length + 1}`,
         title: meta.name,
         subtitle: group,
         year: new Date().getFullYear(),
@@ -111,16 +111,16 @@ export function parseM3UPlaylist(
         resolution: line.toLowerCase().includes('4k') || meta.name.toLowerCase().includes('4k') ? '4K UHD' : 'HD',
         posterUrl: meta.logo,
         streamUrl: line,
-        licenseNote: \`Imported via \${sourceName}\`,
+        licenseNote: `Imported via ${sourceName}`,
         sourceName,
         sourceId,
-        description: \`Imported authorized media stream from \${sourceName}.\`,
+        description: `Imported authorized media stream from ${sourceName}.`,
       });
       continue;
     }
 
     channels.push({
-      id: \`\${sourceId}-ch-\${channelNumber}\`,
+      id: `${sourceId}-ch-${channelNumber}`,
       title: meta.name,
       subtitle: group,
       streamUrl: line,
@@ -134,13 +134,13 @@ export function parseM3UPlaylist(
         meta.name.toLowerCase().includes('4k')
           ? '4K UHD'
           : 'HD',
-      programNow: \`\${meta.name} — Live Feed\`,
+      programNow: `${meta.name} — Live Feed`,
       programNext: 'Scheduled Broadcast',
-      licenseNote: \`Authorized M3U Source · \${sourceName}\`,
+      licenseNote: `Authorized M3U Source · ${sourceName}`,
       sourceName,
       sourceId,
       catchupAvailable: meta.catchup,
-      description: \`Live IPTV channel loaded from \${sourceName}.\`,
+      description: `Live IPTV channel loaded from ${sourceName}.`,
     });
     channelNumber += 1;
   }
@@ -154,7 +154,7 @@ export function generateSampleM3U(channels: Channel[]): string {
     .map((channel) => {
       const title = channel.title.replace(/"/g, '&quot;');
       const group = channel.category.replace(/"/g, '&quot;');
-      return \`#EXTINF:-1 tvg-id="\${channel.id}" tvg-name="\${title}" group-title="\${group}"\${channel.catchupAvailable ? ' catchup="default" catchup-days="7"' : ''},\${title}\n\${channel.streamUrl}\`;
+      return `#EXTINF:-1 tvg-id="${channel.id}" tvg-name="${title}" group-title="${group}"${channel.catchupAvailable ? ' catchup="default" catchup-days="7"' : ''},${title}\n${channel.streamUrl}`;
     })
     .join('\n');
   return header + rows + '\n';
