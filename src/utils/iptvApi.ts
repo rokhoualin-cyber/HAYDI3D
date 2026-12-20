@@ -169,6 +169,7 @@ async function nativeStalker(body: JsonRecord): Promise<Response> {
     let token = '';
     let activePath = '';
     let latencyMs = 0;
+    let lastHandshakeError = '';
     for (const candidate of normalized.candidates) {
       const url = new URL(candidate, origin);
       url.searchParams.set('type', 'stb');
@@ -182,11 +183,20 @@ async function nativeStalker(body: JsonRecord): Promise<Response> {
         const nested = js.data && typeof js.data === 'object' ? js.data as JsonRecord : {};
         token = String(js.token || nested.token || '');
         if (token) { activePath = candidate; break; }
-      } catch {
-        // Try the next documented portal endpoint.
+      } catch (error) {
+        lastHandshakeError = error instanceof Error ? error.message : String(error);
+        const lower = lastHandshakeError.toLowerCase();
+        if (lower.includes('dns') || lower.includes('hostname') || lower.includes('tls/ssl')) {
+          return responseJson({error: lastHandshakeError}, 502);
+        }
+        // Try the next documented portal endpoint, but preserve the real failure if all fail.
       }
     }
-    if (!token) return responseJson({error: 'Stalker handshake failed. Verify the portal URL and that this MAC address is registered by the provider.'}, 401);
+    if (!token) {
+      const message = lastHandshakeError || 'Stalker handshake returned no token. Verify the portal path and the registered MAC address.';
+      const isCredentialRejection = message.toLowerCase().includes('authentication rejected');
+      return responseJson({error: message}, isCredentialRejection ? 401 : 502);
+    }
     const authHeaders = {...baseHeaders, Authorization: 'Bearer ' + token};
     let accountInfo: {expireDate?: string; status?: string} = {};
     try {
@@ -199,7 +209,10 @@ async function nativeStalker(body: JsonRecord): Promise<Response> {
       const js = (root.js && typeof root.js === 'object' ? root.js : root) as JsonRecord;
       accountInfo = {
         expireDate: typeof js.expire_billing_date === 'string' ? js.expire_billing_date : undefined,
-        status: js.blocked === '1' ? 'Blocked' : (typeof js.tariff_plan_name === 'string' ? js.tariff_plan_name : 'Active'),
+        status: Number(js.blocked) === 1 ||
+          ['blocked', 'disabled'].includes(String(js.status || '').toLowerCase())
+          ? 'Blocked'
+          : (typeof js.tariff_plan_name === 'string' ? js.tariff_plan_name : 'Active'),
       };
     } catch {
       // Expiry/profile information is optional and must not block playlist import.
