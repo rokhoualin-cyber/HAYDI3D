@@ -100,6 +100,71 @@ export const FavoritesView: React.FC<FavoritesViewProps> = ({
             </section>
           )}
 
+          {favSeries.length > 0 && (
+            <section className="space-y-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#ECD279]">
+                <Film className="w-4 h-4" />
+                <span>{isAr ? 'المسلسلات المفضلة' : 'Favorite Series'}</span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                {favSeries.map((seriesItem) => {
+                  const firstEpisode = seriesItem.episodes[0];
+                  const playableEpisode: PlayableMedia | null = firstEpisode
+                    ? {
+                        id: firstEpisode.id,
+                        title: `${seriesItem.title} — ${firstEpisode.title}`,
+                        streamUrl: firstEpisode.streamUrl,
+                        category: seriesItem.category,
+                        kind: 'episode',
+                        posterUrl: seriesItem.posterUrl,
+                      }
+                    : null;
+                  return (
+                    <div
+                      key={seriesItem.id}
+                      className="rounded-xl bg-[#101015] border border-white/10 overflow-hidden flex flex-col"
+                    >
+                      <button
+                        type="button"
+                        data-tv-focusable="true"
+                        disabled={!playableEpisode}
+                        onClick={() => playableEpisode && onPlayMedia(playableEpisode)}
+                        className="relative aspect-[3/4] bg-[#16161F] text-start disabled:opacity-70"
+                      >
+                        {seriesItem.posterUrl ? (
+                          <img
+                            src={seriesItem.posterUrl}
+                            alt={seriesItem.title}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full p-4 flex items-end bg-gradient-to-br from-[#1B1B24] to-[#08080B]">
+                            <span className="font-display text-lg text-[#F5EFE0]">{seriesItem.title}</span>
+                          </div>
+                        )}
+                        <span className="absolute bottom-2 start-2 rounded-md bg-black/75 px-2 py-1 text-[10px] text-white">
+                          {seriesItem.episodes.length} {isAr ? 'حلقة' : 'episodes'}
+                        </span>
+                      </button>
+                      <div className="p-3 flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-[#F5EFE0] truncate">{seriesItem.title}</span>
+                        <button
+                          type="button"
+                          aria-label={isAr ? 'إزالة من المفضلة' : 'Remove from favorites'}
+                          onClick={() => onToggleFavorite(seriesItem.id)}
+                          className="text-[#8C8577] hover:text-red-300"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           {favMovies.length > 0 && (
             <section className="space-y-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-[#ECD279]">
