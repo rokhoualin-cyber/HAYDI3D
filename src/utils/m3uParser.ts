@@ -6,9 +6,14 @@ export interface ParsedM3UResult {
 }
 
 function extractAttr(line: string, attrName: string): string {
-  const escaped = attrName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pattern = new RegExp(String.raw`(?:^|\\s)${escaped}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s,]*))`, 'i');\n  const match = line.match(pattern);
-  return (match?.[1] ?? match?.[2] ?? match?.[3] ?? '').trim();
+  const pattern = /([A-Za-z0-9_-]+)\s*=\s*("(?:[^"]*)"|'(?:[^']*)'|[^\s,]*)/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(line)) !== null) {
+    if (match[1].toLowerCase() === attrName.toLowerCase()) {
+      return match[2].replace(/^["']|["']$/g, '').trim();
+    }
+  }
+  return '';
 }
 
 function splitExtInf(line: string): {meta: string; title: string} {
@@ -43,11 +48,7 @@ export function parseM3UPlaylist(
   sourceName: string,
   startChannelNum = 100
 ): ParsedM3UResult {
-  const lines = rawText
-    .replace(/^\uFEFF/, '')
-    .replace(/\r\n?/g, '\n')
-    .split('\n');
-
+  const lines = rawText.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
   const channels: Channel[] = [];
   const movies: MovieItem[] = [];
   let pendingMeta: {
@@ -69,11 +70,13 @@ export function parseM3UPlaylist(
       const catchupValue = extractAttr(meta, 'catchup');
       const catchupDays = extractAttr(meta, 'catchup-days');
       pendingMeta = {
-        name: title || tvgName || `Channel ${channelNumber}`,
+        name: title || tvgName || \`Channel \${channelNumber}\`,
         logo: extractAttr(meta, 'tvg-logo') || undefined,
         group: extractAttr(meta, 'group-title') || 'Imported Playlist',
         tvgId: extractAttr(meta, 'tvg-id') || undefined,
-        catchup: Boolean(catchupValue && catchupValue !== '0' && catchupValue.toLowerCase() !== 'none') || Boolean(catchupDays && catchupDays !== '0'),
+        catchup:
+          Boolean(catchupValue && catchupValue !== '0' && catchupValue.toLowerCase() !== 'none') ||
+          Boolean(catchupDays && catchupDays !== '0'),
       };
       continue;
     }
@@ -82,8 +85,6 @@ export function parseM3UPlaylist(
       if (pendingMeta && !pendingMeta.group) pendingMeta.group = line.slice(8).trim();
       continue;
     }
-
-    // Ignore playlist directives and HLS metadata; only a real HTTP(S) URI is an item.
     if (line.startsWith('#')) continue;
     if (!/^https?:\/\//i.test(line)) {
       pendingMeta = null;
@@ -91,7 +92,7 @@ export function parseM3UPlaylist(
     }
 
     const meta = pendingMeta ?? {
-      name: `Stream ${channelNumber}`,
+      name: \`Stream \${channelNumber}\`,
       group: 'Imported Playlist',
     };
     pendingMeta = null;
@@ -99,7 +100,7 @@ export function parseM3UPlaylist(
 
     if (isVodEntry(line, group)) {
       movies.push({
-        id: `${sourceId}-vod-${movies.length + 1}`,
+        id: \`\${sourceId}-vod-\${movies.length + 1}\`,
         title: meta.name,
         subtitle: group,
         year: new Date().getFullYear(),
@@ -110,16 +111,16 @@ export function parseM3UPlaylist(
         resolution: line.toLowerCase().includes('4k') || meta.name.toLowerCase().includes('4k') ? '4K UHD' : 'HD',
         posterUrl: meta.logo,
         streamUrl: line,
-        licenseNote: `Imported via ${sourceName}`,
+        licenseNote: \`Imported via \${sourceName}\`,
         sourceName,
         sourceId,
-        description: `Imported authorized media stream from ${sourceName}.`,
+        description: \`Imported authorized media stream from \${sourceName}.\`,
       });
       continue;
     }
 
     channels.push({
-      id: `${sourceId}-ch-${channelNumber}`,
+      id: \`\${sourceId}-ch-\${channelNumber}\`,
       title: meta.name,
       subtitle: group,
       streamUrl: line,
@@ -133,13 +134,13 @@ export function parseM3UPlaylist(
         meta.name.toLowerCase().includes('4k')
           ? '4K UHD'
           : 'HD',
-      programNow: `${meta.name} — Live Feed`,
+      programNow: \`\${meta.name} — Live Feed\`,
       programNext: 'Scheduled Broadcast',
-      licenseNote: `Authorized M3U Source · ${sourceName}`,
+      licenseNote: \`Authorized M3U Source · \${sourceName}\`,
       sourceName,
       sourceId,
       catchupAvailable: meta.catchup,
-      description: `Live IPTV channel loaded from ${sourceName}.`,
+      description: \`Live IPTV channel loaded from \${sourceName}.\`,
     });
     channelNumber += 1;
   }
@@ -148,13 +149,13 @@ export function parseM3UPlaylist(
 }
 
 export function generateSampleM3U(channels: Channel[]): string {
-  const header = '#EXTM3U\\n';
+  const header = '#EXTM3U\n';
   const rows = channels
     .map((channel) => {
       const title = channel.title.replace(/"/g, '&quot;');
       const group = channel.category.replace(/"/g, '&quot;');
-      return `#EXTINF:-1 tvg-id="${channel.id}" tvg-name="${title}" group-title="${group}"${channel.catchupAvailable ? ' catchup="default" catchup-days="7"' : ''},${title}\\n${channel.streamUrl}`;
+      return \`#EXTINF:-1 tvg-id="\${channel.id}" tvg-name="\${title}" group-title="\${group}"\${channel.catchupAvailable ? ' catchup="default" catchup-days="7"' : ''},\${title}\n\${channel.streamUrl}\`;
     })
-    .join('\\n');
-  return header + rows + '\\n';
+    .join('\n');
+  return header + rows + '\n';
 }
