@@ -478,11 +478,13 @@ export default function App() {
         const info = episode.info && typeof episode.info === 'object' ? episode.info as Record<string, unknown> : {};
         const episodeId = String(episode.id || episode.stream_id || `${season}-${index + 1}`);
         const episodeNumber = Number(episode.episode_num || episode.episode || index + 1) || index + 1;
-        const extension = String(episode.container_extension || 'mp4').replace(/^\./, '');
-        const direct = typeof episode.direct_source === 'string' && /^https?:\/\//i.test(episode.direct_source)
-          ? episode.direct_source
-          : '';
-        const streamUrl = direct || `${credentials.serverUrl.replace(/\/+$/, '')}/series/${encodeURIComponent(credentials.username)}/${encodeURIComponent(credentials.password)}/${encodeURIComponent(episodeId)}.${extension}`;
+        const rawExtension = String(episode.container_extension || 'mp4');
+        const extension = rawExtension.startsWith('.') ? rawExtension.slice(1) : rawExtension;
+        const directCandidate = typeof episode.direct_source === 'string' ? episode.direct_source.trim() : '';
+        const direct = directCandidate.startsWith('http://') || directCandidate.startsWith('https://') ? directCandidate : '';
+        let serverBase = credentials.serverUrl;
+        while (serverBase.endsWith('/')) serverBase = serverBase.slice(0, -1);
+        const streamUrl = direct || `${serverBase}/series/${encodeURIComponent(credentials.username)}/${encodeURIComponent(credentials.password)}/${encodeURIComponent(episodeId)}.${extension}`;
         return {
           id: `${item.id}-s${season}-e${episodeNumber}-${episodeId}`,
           season,
