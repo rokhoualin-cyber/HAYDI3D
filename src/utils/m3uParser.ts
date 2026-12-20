@@ -71,7 +71,6 @@ export function parseM3UPlaylist(
   startChannelNum = 100,
   sourceUrl?: string
 ): ParsedM3UResult {
-  const channels: Channel[] = [];
   const normalizedText = rawText.replace(/^\uFEFF/, '');
   const channels: Channel[] = [];
   const movies: MovieItem[] = [];
