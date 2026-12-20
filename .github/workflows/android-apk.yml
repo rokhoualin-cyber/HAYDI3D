@@ -70,6 +70,13 @@ jobs:
               ImageDraw.Draw(mask).ellipse((0,0,size-1,size-1), fill=255)
               round_icon.putalpha(mask)
               round_icon.save(folder / "ic_launcher_round.png")
+          # Remove Capacitor's generated adaptive-icon XML so Android 8+ uses
+          # the HAYDI3D raster launcher artwork generated above.
+          adaptive_dir = res / "mipmap-anydpi-v26"
+          for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              adaptive_file = adaptive_dir / name
+              if adaptive_file.exists():
+                  adaptive_file.unlink()
           banner_dir = res / "drawable-nodpi"
           banner_dir.mkdir(parents=True, exist_ok=True)
           banner = Image.new("RGB", (320,180), (7,7,9))
