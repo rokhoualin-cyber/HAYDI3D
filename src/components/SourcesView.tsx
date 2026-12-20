@@ -98,6 +98,18 @@ function normalizeXtreamBaseUrl(raw: string): string {
   return parsed.toString().replace(/\/$/, '');
 }
 
+function normalizeStalkerCommand(raw: string, portalUrl: string): string {
+  let command = raw.trim().replace(/^(ffrt|ffmpeg|auto|solution)\s+/i, '').trim();
+  if (command.startsWith('/')) {
+    try {
+      command = new URL(command, portalUrl).toString();
+    } catch {
+      return '';
+    }
+  }
+  return command;
+}
+
 function apiDataOrThrow<T>(res: Response, payload: T & {error?: string}, label: string): T {
   if (!res.ok) throw new Error(payload.error || `${label} failed (HTTP ${res.status}).`);
   if (payload.error) throw new Error(payload.error);
@@ -355,7 +367,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
         const refreshed: Channel[] = raw
           .filter((item) => typeof item.cmd === 'string' && String(item.cmd).trim().length > 0)
           .map((item, idx) => {
-            const cmd = String(item.cmd).replace(/^(ffrt|ffmpeg|auto|solution)\s+/i, '').trim();
+            const cmd = normalizeStalkerCommand(String(item.cmd), src.url || '');
             const title = String(item.name || `Portal CH ${idx + 1}`);
             return {
               id: `${src.id}-ch-${String(item.id || idx + 1)}`,
@@ -722,7 +734,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       const imported: Channel[] = raw
         .filter((ch) => typeof ch.cmd === 'string')
         .map((ch, idx) => {
-          const cmd = String(ch.cmd).replace(/^ffmpeg\s+/i, '').trim();
+          const cmd = normalizeStalkerCommand(String(ch.cmd), portalUrl);
           const name = String(ch.name || `Portal CH ${idx + 1}`);
           return {
             id: `${sourceId}-ch-${idx + 1}`,
