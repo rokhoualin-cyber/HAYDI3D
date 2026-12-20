@@ -115,30 +115,59 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
 
   return (
     <div className="space-y-10 pb-24 md:pb-16">
-      {/* New HAYDI3D cinematic cover */}
-      <section className="relative isolate -mx-4 sm:mx-0 overflow-hidden rounded-none sm:rounded-[34px] border-y sm:border border-cyan-300/20 bg-[#06101e] shadow-[0_30px_90px_rgba(0,0,0,.5)]">
-        <div className="relative min-h-[430px] md:min-h-[560px] flex items-end">
-          <img src={HERO_BACKDROP_URL} alt="HAYDI3D cinematic entertainment world" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover object-center scale-[1.02]"/>
-          <div className="absolute inset-0 bg-gradient-to-r from-[#030914] via-[#06101e]/85 to-[#06101e]/15"/>
-          <div className="absolute inset-0 bg-gradient-to-t from-[#030914] via-[#030914]/25 to-[#06101e]/10"/>
-          <div className="absolute -top-24 -right-16 h-80 w-80 rounded-full bg-cyan-400/15 blur-[90px]"/>
-          <div className="absolute bottom-0 right-1/4 h-56 w-56 rounded-full bg-blue-600/20 blur-[80px]"/>
-          <motion.div initial={{opacity: 0, y: 22}} animate={{opacity: 1, y: 0}} transition={{duration: .55, ease: [0.16, 1, 0.3, 1]}} className="relative z-10 max-w-3xl p-7 md:p-14 space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-200/30 bg-cyan-300/10 px-4 py-2 text-[10px] md:text-xs font-bold tracking-[.22em] text-cyan-100 backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_12px_rgba(103,232,249,.9)]"/>
-              HAYDI 3D · IMMERSIVE ENTERTAINMENT
+      {/* Hero Cinema Spotlight */}
+      <section className="relative overflow-hidden rounded-2xl border border-[#D4AF37]/25 bg-[#0D0D12]">
+        <div className="relative min-h-[340px] md:min-h-[430px] flex items-end">
+          <img
+            src={HERO_BACKDROP_URL}
+            alt="haydi 3d private screening lounge"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#070709] via-[#070709]/80 to-[#070709]/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/40 to-transparent" />
+
+          <motion.div
+            initial={{opacity: 0, y: 12}}
+            animate={{opacity: 1, y: 0}}
+            transition={{duration: 0.4, ease: [0.16, 1, 0.3, 1]}}
+            className="relative z-10 max-w-2xl p-6 md:p-10 space-y-4"
+          >
+            <div className="text-xs font-medium tracking-wide text-[#ECD279]">
+              {isAr ? 'عرض مميز · دقة 4K · مكتبة haydi 3d' : `Featured Screening · ${featuredMovie?.resolution || '4K Master'}`}
             </div>
-            <h1 className="text-5xl md:text-7xl font-black tracking-tight text-white leading-[1.02] drop-shadow-2xl">
-              {featuredMovie ? featuredMovie.title : 'HAYDI 3D'}
+
+            <h1 className="font-display text-4xl md:text-6xl font-semibold text-[#F5EFE0] leading-[1.08] text-balance">
+              {featuredMovie ? featuredMovie.title : 'haydi 3d'}
             </h1>
-            <p className="max-w-xl text-sm md:text-lg leading-relaxed text-slate-200/90">
-              {featuredMovie?.description || (isAr ? 'عالم ترفيه متكامل بتجربة سينمائية غامرة.' : 'Your entertainment universe, reimagined in one immersive destination.')}
+
+            <p className="text-sm md:text-base text-[#C7C0B2] leading-relaxed max-w-xl">
+              {featuredMovie?.description}
             </p>
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              {featuredMovie && <button type="button" data-tv-focusable="true" onClick={() => onPlayMedia(featuredMovie)} className="min-h-12 rounded-2xl bg-gradient-to-r from-cyan-300 to-blue-500 px-7 py-3 text-sm font-extrabold text-[#04101c] shadow-[0_10px_35px_rgba(34,211,238,.24)] hover:brightness-110 transition-all flex items-center gap-2"><Play className="h-4 w-4 fill-current"/><span>{t.watchNow}</span></button>}
-              <button type="button" data-tv-focusable="true" onClick={onOpenQrPairing} className="min-h-12 rounded-2xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-lg hover:bg-white/15 transition-all flex items-center gap-2"><QrCode className="h-4 w-4 text-cyan-200"/><span>{t.qrConnect}</span></button>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              {featuredMovie && (
+                <button
+                  type="button"
+                  data-tv-focusable="true"
+                  onClick={() => onPlayMedia(featuredMovie)}
+                  className="min-h-[44px] px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#ECD279] text-[#070709] text-sm font-semibold flex items-center gap-2 hover:brightness-105 transition-all whitespace-nowrap shrink-0"
+                >
+                  <Play className="w-4 h-4 fill-[#070709]" />
+                  <span>{t.watchNow}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                data-tv-focusable="true"
+                onClick={onOpenQrPairing}
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#14141B]/90 border border-[#D4AF37]/35 text-[#F5EFE0] text-sm font-medium flex items-center gap-2 hover:border-[#D4AF37] transition-all whitespace-nowrap shrink-0"
+              >
+                <QrCode className="w-4 h-4 text-[#D4AF37]" />
+                <span>{t.qrConnect}</span>
+              </button>
             </div>
-            <div className="flex items-center gap-2 pt-3 text-[10px] font-semibold tracking-[.18em] text-slate-300/70"><span>LIVE</span><span className="h-px w-10 bg-cyan-300/60"/><span>CINEMA</span><span className="h-px w-10 bg-cyan-300/60"/><span>DISCOVER</span></div>
           </motion.div>
         </div>
       </section>
