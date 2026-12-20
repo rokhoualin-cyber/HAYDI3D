@@ -19,6 +19,7 @@ import {
 import {AppLanguage, Channel, MovieItem, PlaylistSource, SeriesItem} from '../types/iptv';
 import {generateSampleM3U, parseM3UPlaylist} from '../utils/m3uParser';
 import {getTranslations} from '../utils/i18n';
+import {fetchIptvApi} from '../utils/iptvApi';
 
 interface SourcesViewProps {
   language: AppLanguage;
@@ -252,7 +253,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     setBusy(true);
     setStatusMsg(null);
     try {
-      const res = await fetch('/api/iptv/fetch-m3u', {
+      const res = await fetchIptvApi('/api/iptv/fetch-m3u', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({url: normalized}),
@@ -287,7 +288,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       setProbingId(src.id);
       setStatusMsg(null);
       try {
-        const res = await fetch('/api/iptv/fetch-m3u', {
+        const res = await fetchIptvApi('/api/iptv/fetch-m3u', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({url: src.url}),
@@ -319,7 +320,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     if (!probeTarget) return;
     setProbingId(src.id);
     try {
-      const res = await fetch('/api/iptv/check-stream', {
+      const res = await fetchIptvApi('/api/iptv/check-stream', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({url: probeTarget}),
@@ -387,7 +388,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     setStatusMsg(null);
 
     try {
-      const authRes = await fetch('/api/iptv/xtream', {
+      const authRes = await fetchIptvApi('/api/iptv/xtream', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({serverUrl, username, password}),
@@ -409,7 +410,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
         throw new Error(authJson.error || 'Xtream authentication failed.');
       }
       const userInfo = authJson.data.user_info;
-      if (userInfo?.auth === 0) {
+      if (String(userInfo?.auth) === '0') {
         throw new Error(
           isAr
             ? 'رفض السيرفر اسم المستخدم أو كلمة المرور.'
@@ -418,27 +419,27 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       }
 
       const [liveCatRes, vodCatRes, liveRes, vodRes, seriesRes] = await Promise.all([
-        fetch('/api/iptv/xtream', {
+        fetchIptvApi('/api/iptv/xtream', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({serverUrl, username, password, action: 'get_live_categories'}),
         }),
-        fetch('/api/iptv/xtream', {
+        fetchIptvApi('/api/iptv/xtream', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({serverUrl, username, password, action: 'get_vod_categories'}),
         }),
-        fetch('/api/iptv/xtream', {
+        fetchIptvApi('/api/iptv/xtream', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({serverUrl, username, password, action: 'get_live_streams'}),
         }),
-        fetch('/api/iptv/xtream', {
+        fetchIptvApi('/api/iptv/xtream', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({serverUrl, username, password, action: 'get_vod_streams'}),
         }),
-        fetch('/api/iptv/xtream', {
+        fetchIptvApi('/api/iptv/xtream', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({serverUrl, username, password, action: 'get_series'}),
@@ -472,7 +473,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       const cleanBase = serverUrl.replace(/\/+$/, '');
 
       const liveList = Array.isArray(liveJson.data) ? liveJson.data : [];
-      const importedChannels: Channel[] = liveList.slice(0, 400).map((item, idx) => {
+      const importedChannels: Channel[] = liveList.map((item, idx) => {
         const streamId = String(item.stream_id || idx + 1);
         const name = String(item.name || `Channel ${idx + 1}`);
         const icon = typeof item.stream_icon === 'string' ? item.stream_icon : undefined;
@@ -499,7 +500,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       });
 
       const vodList = Array.isArray(vodJson.data) ? vodJson.data : [];
-      const importedMovies: MovieItem[] = vodList.slice(0, 200).map((item, idx) => {
+      const importedMovies: MovieItem[] = vodList.map((item, idx) => {
         const streamId = String(item.stream_id || idx + 1);
         const ext = String(item.container_extension || 'mp4');
         const name = String(item.name || `Film ${idx + 1}`);
@@ -526,7 +527,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       });
 
       const seriesList = Array.isArray(seriesJson.data) ? seriesJson.data : [];
-      const importedSeries: SeriesItem[] = seriesList.slice(0, 60).map((item, idx) => ({
+      const importedSeries: SeriesItem[] = seriesList.map((item, idx) => ({
         id: `${sourceId}-ser-${String(item.series_id || idx + 1)}`,
         title: String(item.name || `Series ${idx + 1}`),
         category: 'Xtream Series',
@@ -597,7 +598,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     setStatusMsg(null);
 
     try {
-      const res = await fetch('/api/iptv/stalker', {
+      const res = await fetchIptvApi('/api/iptv/stalker', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({portalUrl, mac}),
@@ -616,7 +617,6 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       const sourceId = `st-${Date.now()}`;
       const imported: Channel[] = raw
         .filter((ch) => typeof ch.cmd === 'string')
-        .slice(0, 400)
         .map((ch, idx) => {
           const cmd = String(ch.cmd).replace(/^ffmpeg\s+/i, '').trim();
           const name = String(ch.name || `Portal CH ${idx + 1}`);
@@ -735,7 +735,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           setPairStatus('received');
           const p = data.payload;
           if (p.type === 'm3u') {
-            const m3uRes = await fetch('/api/iptv/fetch-m3u', {
+            const m3uRes = await fetchIptvApi('/api/iptv/fetch-m3u', {
               method: 'POST',
               headers: {'Content-Type': 'application/json'},
               body: JSON.stringify({url: p.url}),
