@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-obsidian: #070709;
+    --bg-surface: #111116;
+    --bg-elevated: #17171d;
+    --gold-primary: #d4af37;
+    --gold-bright: #ecd279;
+    --gold-muted: #9a7b2c;
+    --text-ivory: #f5efe0;
+    --text-muted: #9b9588;
+  }
+
+  html {
+    background-color: #070709;
+    color: #f5efe0;
+    font-family: 'Plus Jakarta Sans', 'Cairo', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  html[dir='rtl'] {
+    font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: #070709;
+    color: #f5efe0;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: 'Cormorant Garamond', 'Cairo', Georgia, serif;
+}
+
+html[dir='rtl'] .font-display {
+  font-family: 'Cairo', 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: 0 !important;
+}
+
+.font-mono-tabular {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* TV D-Pad & Keyboard Focus Ring */
+[data-tv-focusable="true"]:focus-visible,
+[data-tv-focused="true"] {
+  outline: none;
+  box-shadow: 0 0 0 2px #d4af37, 0 0 28px rgba(212, 175, 55, 0.28);
+  border-color: rgba(212, 175, 55, 0.85) !important;
+  transform: translateY(-1px);
+}
+
+/* Subtle luxury scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070709;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.45);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* 3D Animated Background Motion Presets */
+@keyframes bg3d-drift {
+  0% { transform: perspective(1200px) scale(1.08) translate3d(-1.5%, -1%, 0) rotateY(-1.8deg) rotateX(0.8deg); }
+  50% { transform: perspective(1200px) scale(1.14) translate3d(1.5%, 1%, 18px) rotateY(1.8deg) rotateX(-0.8deg); }
+  100% { transform: perspective(1200px) scale(1.08) translate3d(-1.5%, -1%, 0) rotateY(-1.8deg) rotateX(0.8deg); }
+}
+
+@keyframes bg3d-orbit {
+  0% { transform: perspective(1100px) scale(1.1) translate3d(0, -1.5%, 0) rotateZ(-0.6deg) rotateX(1.2deg); }
+  50% { transform: perspective(1100px) scale(1.16) translate3d(1.8%, 1.2%, 22px) rotateZ(0.6deg) rotateX(-1.2deg); }
+  100% { transform: perspective(1100px) scale(1.1) translate3d(0, -1.5%, 0) rotateZ(-0.6deg) rotateX(1.2deg); }
+}
+
+@keyframes bg3d-zoom {
+  0% { transform: perspective(1200px) scale(1.04) translate3d(0, 0, 0) rotateY(0.8deg); }
+  50% { transform: perspective(1200px) scale(1.18) translate3d(-1%, -1.5%, 24px) rotateY(-0.8deg); }
+  100% { transform: perspective(1200px) scale(1.04) translate3d(0, 0, 0) rotateY(0.8deg); }
+}
+
+@keyframes bg3d-tilt {
+  0% { transform: perspective(1000px) scale(1.12) rotateX(2deg) rotateY(-2deg) translate3d(-1%, 0.5%, 0); }
+  50% { transform: perspective(1000px) scale(1.15) rotateX(-2deg) rotateY(2deg) translate3d(1%, -0.5%, 16px); }
+  100% { transform: perspective(1000px) scale(1.12) rotateX(2deg) rotateY(-2deg) translate3d(-1%, 0.5%, 0); }
+}
+
+@keyframes bg3d-horizon {
+  0% { transform: perspective(1200px) scale(1.1) translate3d(-2%, 1%, 0); }
+  50% { transform: perspective(1200px) scale(1.15) translate3d(2%, -1%, 14px); }
+  100% { transform: perspective(1200px) scale(1.1) translate3d(-2%, 1%, 0); }
+}
+
+@keyframes orb-float {
+  0% { transform: translate3d(-6%, -4%, 0) scale(1); opacity: 0.35; }
+  50% { transform: translate3d(8%, 6%, 0) scale(1.15); opacity: 0.55; }
+  100% { transform: translate3d(-6%, -4%, 0) scale(1); opacity: 0.35; }
+}
+
+.bg3d-anim-drift { animation: bg3d-drift 32s ease-in-out infinite; will-change: transform; }
+.bg3d-anim-orbit { animation: bg3d-orbit 38s ease-in-out infinite; will-change: transform; }
+.bg3d-anim-zoom { animation: bg3d-zoom 34s ease-in-out infinite; will-change: transform; }
+.bg3d-anim-tilt { animation: bg3d-tilt 40s ease-in-out infinite; will-change: transform; }
+.bg3d-anim-horizon { animation: bg3d-horizon 36s ease-in-out infinite; will-change: transform; }
+.bg3d-orb-float { animation: orb-float 22s ease-in-out infinite; will-change: transform, opacity; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

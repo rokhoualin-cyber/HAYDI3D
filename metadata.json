@@ -1,0 +1,6 @@
+{
+  "name": "haydi 3d",
+  "description": "Luxury black and gold Android TV and mobile IPTV media launcher with M3U, Xtream Codes, Stalker Portal, QR pairing, and legally authorized open-access cinema.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
