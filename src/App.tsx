@@ -796,7 +796,6 @@ export default function App() {
             watchHistory={activeProfile.watchHistory || []}
             onPlayMedia={handlePlayMedia}
             onToggleFavorite={handleToggleFavorite}
-            onLoadSeriesEpisodes={handleLoadXtreamSeriesEpisodes}
           />
         )}
 
@@ -809,6 +808,7 @@ export default function App() {
             initialSection={activeTab}
             onPlayMedia={handlePlayMedia}
             onToggleFavorite={handleToggleFavorite}
+            onLoadSeriesEpisodes={handleLoadXtreamSeriesEpisodes}
           />
         )}
 
