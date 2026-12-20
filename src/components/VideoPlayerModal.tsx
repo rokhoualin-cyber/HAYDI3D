@@ -118,6 +118,11 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
 
       hls.on(Hls.Events.ERROR, (_event, data) => {
         if (data.fatal) {
+          if (media.backupStreamUrl && activeUrl !== media.backupStreamUrl) {
+            setActiveUrl(media.backupStreamUrl);
+            setIsBuffering(true);
+            return;
+          }
           if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
             setStreamError(
               'Unable to reach this live broadcast from the browser (CORS or temporary broadcaster outage).'
@@ -270,6 +275,11 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
         onError={() => {
+          if (media.backupStreamUrl && activeUrl !== media.backupStreamUrl) {
+            setActiveUrl(media.backupStreamUrl);
+            setIsBuffering(true);
+            return;
+          }
           setIsBuffering(false);
           setStreamError('Unable to play stream URL directly in this browser.');
         }}
