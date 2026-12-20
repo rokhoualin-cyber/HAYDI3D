@@ -528,6 +528,11 @@ export default function App() {
   }, []);
 
   const handleRemoveSource = useCallback((sourceId: string) => {
+    setXtreamCredentials((prev) => {
+      const next = {...prev};
+      delete next[sourceId];
+      return next;
+    });
     setSources((prev) => prev.filter((s) => s.id !== sourceId));
     setCustomChannels((prev) => prev.filter((c) => c.sourceId !== sourceId));
     setCustomMovies((prev) => prev.filter((m) => m.sourceId !== sourceId));
