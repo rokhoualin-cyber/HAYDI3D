@@ -40,6 +40,7 @@ interface SourcesViewProps {
     newMovies: MovieItem[],
     newSeries?: SeriesItem[]
   ) => void;
+  onReplaceSourceChannels: (sourceId: string, newChannels: Channel[]) => void;
   onApplyAiCategories: (updates: {id: string; category: string}[]) => void;
   onRemoveSource: (sourceId: string) => void;
 }
@@ -138,6 +139,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
   onAddParsedSource,
   onUpdateSource,
   onReplaceSourceContent,
+  onReplaceSourceChannels,
   onApplyAiCategories,
   onRemoveSource,
 }) => {
@@ -396,7 +398,10 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           lastSyncedAt: new Date().toLocaleTimeString(),
           enabled: true,
         };
-        onReplaceSourceContent(updated, refreshed, [], []);
+        // Stalker refresh currently returns Live TV only. Preserve this source's
+        // existing VOD and series catalogues instead of replacing them with empty arrays.
+        onReplaceSourceChannels(src.id, refreshed);
+        onUpdateSource(src.id, updated);
         setStatusMsg({
           kind: 'ok',
           text: isAr
