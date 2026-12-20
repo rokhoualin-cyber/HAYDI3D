@@ -3,6 +3,7 @@ import Hls from 'hls.js';
 import {
   AlertTriangle,
   ArrowLeft,
+  Cast,
   ChevronDown,
   ChevronUp,
   Heart,
@@ -55,6 +56,8 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
   const [qualityLevels, setQualityLevels] = useState<{index: number; label: string}[]>([]);
   const [activeQuality, setActiveQuality] = useState<number>(-1);
   const [activeUrl, setActiveUrl] = useState<string>('');
+  const [aspectMode, setAspectMode] = useState<'contain' | 'cover' | 'fill'>('contain');
+  const [castSupported, setCastSupported] = useState(false);
 
   const revealControls = useCallback(() => {
     setShowControls(true);
@@ -223,6 +226,25 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
   };
 
   useEffect(() => {
+    const v = videoRef.current as (HTMLVideoElement & {remote?: {prompt?: () => Promise<void>}}) | null;
+    setCastSupported(Boolean(v?.remote?.prompt));
+  }, [media]);
+
+  const handleCast = async () => {
+    const v = videoRef.current as (HTMLVideoElement & {remote?: {prompt?: () => Promise<void>}}) | null;
+    if (!v?.remote?.prompt) return;
+    try {
+      await v.remote.prompt();
+    } catch {
+      // User dismissed or device unavailable
+    }
+  };
+
+  const cycleAspectMode = () => {
+    setAspectMode((prev) => (prev === 'contain' ? 'cover' : prev === 'cover' ? 'fill' : 'contain'));
+  };
+
+  useEffect(() => {
     if (!media) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -267,7 +289,13 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
       <video
         ref={videoRef}
         playsInline
-        className="w-full h-full object-contain bg-black"
+        className={`w-full h-full bg-black ${
+          aspectMode === 'cover'
+            ? 'object-cover'
+            : aspectMode === 'fill'
+              ? 'object-fill'
+              : 'object-contain'
+        }`}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onWaiting={() => setIsBuffering(true)}
@@ -553,6 +581,27 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
                   </option>
                 ))}
               </select>
+            )}
+
+            <button
+              type="button"
+              onClick={cycleAspectMode}
+              className="min-h-[40px] px-2.5 rounded-xl bg-[#14141B] border border-white/15 text-[11px] font-medium text-[#F5EFE0] hover:border-[#D4AF37]/60 whitespace-nowrap"
+              title="Aspect Ratio"
+            >
+              {aspectMode === 'contain' ? 'Fit' : aspectMode === 'cover' ? 'Zoom' : 'Stretch'}
+            </button>
+
+            {castSupported && (
+              <button
+                type="button"
+                onClick={handleCast}
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-[#14141B] border border-white/15 text-[#F5EFE0] hover:border-[#D4AF37]/60"
+                aria-label="Cast to TV"
+                title="Cast / Remote Playback"
+              >
+                <Cast className="w-4 h-4" />
+              </button>
             )}
 
             <button

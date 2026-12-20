@@ -29,6 +29,7 @@ interface SettingsProfilesViewProps {
   lastCheckedAt?: number | null;
   onCheckUpdate?: () => void;
   onStartScreensaver?: () => void;
+  onReplayIntro?: () => void;
   onNextBackground?: () => void;
   currentBgIndex?: number;
   currentBgTitle?: string;
@@ -47,6 +48,7 @@ export const SettingsProfilesView: React.FC<SettingsProfilesViewProps> = ({
   lastCheckedAt = null,
   onCheckUpdate,
   onStartScreensaver,
+  onReplayIntro,
   onNextBackground,
   currentBgIndex = 1,
   currentBgTitle,
@@ -263,6 +265,16 @@ cd android && ./gradlew assembleRelease`;
                 className="min-h-[40px] px-4 rounded-xl bg-[#181820] border border-white/15 hover:border-[#D4AF37] text-xs font-medium text-[#F5EFE0]"
               >
                 {isAr ? 'تغيير الخلفية الآن' : 'Next Backdrop'}
+              </button>
+            )}
+            {onReplayIntro && (
+              <button
+                type="button"
+                data-tv-focusable="true"
+                onClick={onReplayIntro}
+                className="min-h-[40px] px-4 rounded-xl bg-[#181820] border border-[#D4AF37]/35 hover:border-[#D4AF37] text-xs font-medium text-[#ECD279]"
+              >
+                {isAr ? 'شعار الدخول (7ث)' : 'Replay 7s Intro'}
               </button>
             )}
             {onStartScreensaver && (

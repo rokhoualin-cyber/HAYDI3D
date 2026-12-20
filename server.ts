@@ -308,6 +308,104 @@ async function startServer() {
     return res.json(probe);
   });
 
+  // Safe allowlisted free legal public playlists from iptv-org (zero API keys, 30-min cache)
+  const freeChannelCache = new Map<string, {at: number; data: unknown[]}>();
+  const ALLOWED_FREE_PACKS: Record<string, {url: string; group: string; region: string; lang: string}> = {
+    dz: {url: 'https://iptv-org.github.io/iptv/countries/dz.m3u', group: 'Algeria', region: 'Algeria', lang: 'ar'},
+    ma: {url: 'https://iptv-org.github.io/iptv/countries/ma.m3u', group: 'Maghreb', region: 'Morocco', lang: 'ar'},
+    tn: {url: 'https://iptv-org.github.io/iptv/countries/tn.m3u', group: 'Maghreb', region: 'Tunisia', lang: 'ar'},
+    eg: {url: 'https://iptv-org.github.io/iptv/countries/eg.m3u', group: 'Arabic', region: 'Egypt', lang: 'ar'},
+    sa: {url: 'https://iptv-org.github.io/iptv/countries/sa.m3u', group: 'Arabic', region: 'Saudi Arabia', lang: 'ar'},
+    arab: {url: 'https://iptv-org.github.io/iptv/languages/ara.m3u', group: 'Arabic', region: 'MENA', lang: 'ar'},
+    africa: {url: 'https://iptv-org.github.io/iptv/regions/afr.m3u', group: 'African', region: 'Africa', lang: 'fr'},
+    europe: {url: 'https://iptv-org.github.io/iptv/regions/eur.m3u', group: 'European', region: 'Europe', lang: 'en'},
+    fr: {url: 'https://iptv-org.github.io/iptv/countries/fr.m3u', group: 'French', region: 'France', lang: 'fr'},
+    gb: {url: 'https://iptv-org.github.io/iptv/countries/gb.m3u', group: 'English', region: 'UK', lang: 'en'},
+    news: {url: 'https://iptv-org.github.io/iptv/categories/news.m3u', group: 'News', region: 'Global', lang: 'en'},
+    sports: {url: 'https://iptv-org.github.io/iptv/categories/sports.m3u', group: 'Sports', region: 'Global', lang: 'en'},
+    kids: {url: 'https://iptv-org.github.io/iptv/categories/kids.m3u', group: 'Kids', region: 'Global', lang: 'en'},
+    documentary: {url: 'https://iptv-org.github.io/iptv/categories/documentary.m3u', group: 'Documentary', region: 'Global', lang: 'en'},
+    education: {url: 'https://iptv-org.github.io/iptv/categories/education.m3u', group: 'Culture & Edu', region: 'Global', lang: 'en'},
+    religious: {url: 'https://iptv-org.github.io/iptv/categories/religious.m3u', group: 'Religious', region: 'Global', lang: 'ar'},
+    cooking: {url: 'https://iptv-org.github.io/iptv/categories/cooking.m3u', group: 'Cooking', region: 'Global', lang: 'en'},
+    music: {url: 'https://iptv-org.github.io/iptv/categories/music.m3u', group: 'Music', region: 'Global', lang: 'en'},
+    entertainment: {url: 'https://iptv-org.github.io/iptv/categories/entertainment.m3u', group: 'Entertainment', region: 'Global', lang: 'en'},
+  };
+
+  function parseOpenM3U(
+    text: string,
+    packKey: string,
+    meta: {group: string; region: string; lang: string}
+  ) {
+    const lines = text.split(/\r?\n/);
+    const out: {
+      id: string;
+      title: string;
+      streamUrl: string;
+      posterUrl?: string;
+      category: string;
+      region: string;
+      language: string;
+    }[] = [];
+    let currentTitle = '';
+    let currentLogo = '';
+    let currentGroup = meta.group;
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      if (line.startsWith('#EXTINF')) {
+        const logoMatch = line.match(/tvg-logo="([^"]+)"/i);
+        const groupMatch = line.match(/group-title="([^"]+)"/i);
+        const commaIdx = line.lastIndexOf(',');
+        currentLogo = logoMatch?.[1] || '';
+        currentGroup = groupMatch?.[1] || meta.group;
+        currentTitle = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : '';
+      } else if (/^https:\/\//i.test(line) && currentTitle) {
+        if (!/nsfw|xxx|adult|18\+/i.test(`${currentTitle} ${currentGroup} ${line}`)) {
+          out.push({
+            id: `free-${packKey}-${out.length + 1}`,
+            title: currentTitle.replace(/\s*\(\d+p\)/gi, '').replace(/\[.*?\]/g, '').trim(),
+            streamUrl: line,
+            posterUrl: currentLogo && currentLogo.startsWith('https://') ? currentLogo : undefined,
+            category: currentGroup || meta.group,
+            region: meta.region,
+            language: meta.lang,
+          });
+        }
+        currentTitle = '';
+        currentLogo = '';
+        if (out.length >= 48) break;
+      }
+    }
+    return out;
+  }
+
+  app.get('/api/iptv/free-channels', async (req, res) => {
+    const packKey = String(req.query.pack || 'dz').toLowerCase();
+    const force = req.query.refresh === '1';
+    const meta = ALLOWED_FREE_PACKS[packKey];
+    if (!meta) {
+      return res.status(400).json({error: 'Unknown channel pack.'});
+    }
+    const cached = freeChannelCache.get(packKey);
+    if (!force && cached && Date.now() - cached.at < 30 * 60 * 1000) {
+      return res.json({pack: packKey, channels: cached.data, cached: true});
+    }
+    try {
+      const result = await safeFetchText(meta.url, {timeoutMs: 12000});
+      if (result.status < 200 || result.status >= 300) {
+        return res.status(502).json({error: `Remote playlist returned HTTP ${result.status}.`});
+      }
+      const channels = parseOpenM3U(result.text, packKey, meta);
+      freeChannelCache.set(packKey, {at: Date.now(), data: channels});
+      return res.json({pack: packKey, channels, cached: false});
+    } catch (err) {
+      return res.status(502).json({
+        error: err instanceof Error ? err.message : 'Unable to load free channel directory.',
+      });
+    }
+  });
+
   // Secure M3U / M3U8 playlist proxy (fixed BOM + flexible validation + latency report)
   app.post('/api/iptv/fetch-m3u', async (req, res) => {
     try {
@@ -803,8 +901,34 @@ Channels: ${JSON.stringify(items)}`;
   });
 
   if (process.env.NODE_ENV !== 'production') {
+    const disableClientWsPlugin = {
+      name: 'disable-vite-client-ws',
+      enforce: 'post' as const,
+      transform(code: string, id: string) {
+        if (id.includes('vite/dist/client/client.mjs')) {
+          return {
+            code: code
+              .replace(
+                'transport.connect(createHMRHandler(handleMessage));',
+                '/* HMR WebSocket disabled */'
+              )
+              .replace(
+                'else throw new SendBeforeConnectError("send was called before connect");',
+                'else return;'
+              )
+              .replace(
+                'else throw new SendBeforeConnectError("invoke was called before connect");',
+                'else return;'
+              ),
+            map: null,
+          };
+        }
+        return null;
+      },
+    };
     const vite = await createViteServer({
-      server: {middlewareMode: true},
+      plugins: [disableClientWsPlugin],
+      server: {middlewareMode: true, hmr: false, ws: false},
       appType: 'spa',
     });
     app.use(vite.middlewares);

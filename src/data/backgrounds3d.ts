@@ -16,6 +16,7 @@ export interface Background3DItem {
 }
 
 const IMAGE_POOL = {
+  appCover: '/src/assets/images/app_cover_modern.jpg',
   goldWaves: '/src/assets/images/bg_gold_3d_waves.jpg',
   heroCinema: '/src/assets/images/hero_cinema_backdrop_1795869700079.jpg',
   kids3d: '/src/assets/images/bg_kids_3d.jpg',
@@ -38,6 +39,7 @@ const BASE_SCENES: {
   orbA: string;
   orbB: string;
 }[] = [
+  { imageUrl: IMAGE_POOL.appCover, nameAr: 'غلاف haydi 3d الذهبي', nameEn: 'haydi 3d Gold Cover', hueBase: 0, orbA: 'rgba(236,210,121,0.30)', orbB: 'rgba(143,107,30,0.22)' },
   { imageUrl: IMAGE_POOL.goldWaves, nameAr: 'أمواج الذهب الملكية', nameEn: 'Imperial Gold Waves', hueBase: 0, orbA: 'rgba(212,175,55,0.28)', orbB: 'rgba(140,95,20,0.20)' },
   { imageUrl: IMAGE_POOL.heroCinema, nameAr: 'قاعة السينما الخاصة', nameEn: 'Private Cinema Hall', hueBase: 0, orbA: 'rgba(236,210,121,0.24)', orbB: 'rgba(80,55,130,0.20)' },
   { imageUrl: IMAGE_POOL.nebula3d, nameAr: 'سديم المجرة الذهبي', nameEn: 'Golden Cosmic Nebula', hueBase: 0, orbA: 'rgba(100,120,255,0.25)', orbB: 'rgba(212,175,55,0.22)' },
@@ -130,6 +132,7 @@ export const SECTION_3D_BACKGROUNDS: Record<NavTab, Background3DItem[]> = {
   kids: pick5([6, 16, 26, 36, 46], 'kids'),
   sports: pick5([5, 15, 25, 35, 45], 'sports'),
   documentary: pick5([3, 4, 13, 14, 23], 'documentary'),
+  islamic: pick5([11, 1, 21, 33, 44], 'islamic'),
   epg: pick5([2, 12, 22, 32, 42], 'epg'),
   multiscreen: pick5([8, 18, 28, 48, 58], 'multiscreen'),
   catchup: pick5([9, 19, 29, 39, 49], 'catchup'),

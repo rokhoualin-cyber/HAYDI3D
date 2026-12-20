@@ -8,6 +8,7 @@ export interface Translations {
   kids: string;
   sports: string;
   documentary: string;
+  islamic: string;
   epgGuide: string;
   multiScreen: string;
   catchUp: string;
@@ -46,6 +47,7 @@ const AR: Translations = {
   kids: 'الأطفال',
   sports: 'الرياضة والمباريات',
   documentary: 'الوثائقيات',
+  islamic: 'الإسلاميات والقرآن',
   epgGuide: 'دليل البرامج',
   multiScreen: 'شاشات متعددة',
   catchUp: 'الإعادة والأرشيف',
@@ -84,6 +86,7 @@ const EN: Translations = {
   kids: 'Kids',
   sports: 'Sports',
   documentary: 'Documentaries',
+  islamic: 'Islamic & Quran',
   epgGuide: 'TV Guide',
   multiScreen: 'Multi-Screen',
   catchUp: 'Catch-Up',
@@ -128,6 +131,7 @@ export function getNavLabel(tab: NavTab, lang: AppLanguage): string {
     kids: t.kids,
     sports: t.sports,
     documentary: t.documentary,
+    islamic: t.islamic,
     epg: t.epgGuide,
     multiscreen: t.multiScreen,
     catchup: t.catchUp,

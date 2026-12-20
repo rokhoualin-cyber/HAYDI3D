@@ -33,6 +33,7 @@ export const PlatformHubModal: React.FC<PlatformHubModalProps> = ({
   channels,
   movies,
   series,
+  mapping,
   onPlayMedia,
   onClose,
 }) => {
@@ -44,7 +45,8 @@ export const PlatformHubModal: React.FC<PlatformHubModalProps> = ({
     service.id,
     channels,
     movies,
-    series
+    series,
+    mapping
   );
 
   const firstPlayable: PlayableMedia | null =

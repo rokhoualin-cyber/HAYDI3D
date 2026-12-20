@@ -6,6 +6,7 @@ export type NavTab =
   | 'kids'
   | 'sports'
   | 'documentary'
+  | 'islamic'
   | 'epg'
   | 'multiscreen'
   | 'catchup'
@@ -52,6 +53,8 @@ export interface Channel extends PlayableMedia {
   programNow: string;
   programNext: string;
   sourceId: string;
+  region?: string;
+  language?: string;
   epgSchedule?: EpgProgram[];
 }
 
@@ -147,7 +150,20 @@ export interface AppSettings {
 }
 
 export interface OfficialServiceLink {
-  id: 'netflix' | 'hbomax' | 'disneyplus' | 'prime' | 'youtube' | 'appletv' | 'spotify' | 'twitch';
+  id:
+    | 'netflix'
+    | 'hbomax'
+    | 'disneyplus'
+    | 'prime'
+    | 'youtube'
+    | 'appletv'
+    | 'spotify'
+    | 'twitch'
+    | 'shahid'
+    | 'starzplay'
+    | 'osnplus'
+    | 'tod'
+    | 'crunchyroll';
   name: string;
   subtitle: string;
   category: 'Cinema' | 'Video' | 'Audio' | 'Live';

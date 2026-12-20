@@ -43,6 +43,8 @@ import {ScreensaverOverlay} from './components/ScreensaverOverlay';
 import {KidsView} from './components/KidsView';
 import {SportsView} from './components/SportsView';
 import {DocumentaryView} from './components/DocumentaryView';
+import {IslamicView} from './components/IslamicView';
+import {SplashIntro} from './components/SplashIntro';
 import {ALL_60_BACKGROUNDS, SECTION_3D_BACKGROUNDS} from './data/backgrounds3d';
 import {PlatformMapping, PlatformMappingsMap} from './utils/platformMatcher';
 
@@ -88,6 +90,7 @@ const ALL_SECTION_TABS: NavTab[] = [
   'kids',
   'sports',
   'documentary',
+  'islamic',
   'epg',
   'multiscreen',
   'catchup',
@@ -170,6 +173,11 @@ export default function App() {
   const [sectionBgStep, setSectionBgStep] = useState(0);
   const [bgMode, setBgMode] = useState<'global60' | 'section5'>('global60');
   const [screensaverActive, setScreensaverActive] = useState(false);
+  const [showSplashIntro, setShowSplashIntro] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const param = new URLSearchParams(window.location.search).get('connect');
+    return !param;
+  });
 
   // Rotate backgrounds every 60 seconds automatically
   useEffect(() => {
@@ -180,9 +188,9 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, []);
 
-  // Automatically enter screensaver after 2 minutes of inactivity (never interrupts video playback)
+  // Automatically enter screensaver after 2 minutes of inactivity (never interrupts video playback or splash intro)
   useEffect(() => {
-    if (companionCode || playingMedia) {
+    if (companionCode || playingMedia || showSplashIntro) {
       return;
     }
 
@@ -209,7 +217,7 @@ export default function App() {
       if (idleTimer !== null) window.clearTimeout(idleTimer);
       events.forEach((evt) => window.removeEventListener(evt, resetIdleTimer));
     };
-  }, [companionCode, playingMedia]);
+  }, [companionCode, playingMedia, showSplashIntro]);
 
   const activeSectionBackgrounds = SECTION_3D_BACKGROUNDS[activeTab] || SECTION_3D_BACKGROUNDS.discover;
   const currentBackground =
@@ -542,8 +550,16 @@ export default function App() {
   }, []);
 
   const handleRemoteBack = useCallback(() => {
+    if (screensaverActive) {
+      setScreensaverActive(false);
+      return;
+    }
     if (playingMedia) {
       setPlayingMedia(null);
+      return;
+    }
+    if (activePlatform) {
+      setActivePlatform(null);
       return;
     }
     if (favoritesOpen) {
@@ -553,7 +569,7 @@ export default function App() {
     if (activeTab !== 'discover') {
       setActiveTab('discover');
     }
-  }, [playingMedia, favoritesOpen, activeTab]);
+  }, [screensaverActive, playingMedia, activePlatform, favoritesOpen, activeTab]);
 
   const handleNumberKey = useCallback(
     (digit: string) => {
@@ -719,8 +735,10 @@ export default function App() {
 
         {activeTab === 'live' && (
           <LiveTVView
+            language={settings.language}
             channels={allChannels}
             favoriteIds={activeProfile.favoriteIds}
+            watchHistory={activeProfile.watchHistory || []}
             onPlayMedia={handlePlayMedia}
             onToggleFavorite={handleToggleFavorite}
           />
@@ -728,6 +746,7 @@ export default function App() {
 
         {(activeTab === 'movies' || activeTab === 'series') && (
           <CinemaView
+            language={settings.language}
             movies={allMovies}
             series={allSeries}
             favoriteIds={activeProfile.favoriteIds}
@@ -770,6 +789,8 @@ export default function App() {
             onToggleFavorite={handleToggleFavorite}
           />
         )}
+
+        {activeTab === 'islamic' && <IslamicView language={settings.language} />}
 
         {activeTab === 'epg' && (
           <EpgGuideView
@@ -861,6 +882,7 @@ export default function App() {
               autoUpdate.checkForUpdate(true);
             }}
             onStartScreensaver={() => setScreensaverActive(true)}
+            onReplayIntro={() => setShowSplashIntro(true)}
             onNextBackground={() => {
               setBgMode('global60');
               setGlobalBgIndex((prev) => (prev + 1) % ALL_60_BACKGROUNDS.length);
@@ -948,6 +970,13 @@ export default function App() {
         initialBgIndex={globalBgIndex}
         onExit={() => setScreensaverActive(false)}
       />
+
+      {showSplashIntro && (
+        <SplashIntro
+          language={settings.language}
+          onFinish={() => setShowSplashIntro(false)}
+        />
+      )}
     </div>
   );
 }

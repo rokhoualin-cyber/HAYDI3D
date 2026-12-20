@@ -1,8 +1,9 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {Film, Heart, Layers, Play, Search, X} from 'lucide-react';
-import {MovieItem, PlayableMedia, SeriesItem} from '../types/iptv';
+import {AppLanguage, MovieItem, PlayableMedia, SeriesItem} from '../types/iptv';
 
 interface CinemaViewProps {
+  language?: AppLanguage;
   movies: MovieItem[];
   series: SeriesItem[];
   favoriteIds: string[];
@@ -11,7 +12,42 @@ interface CinemaViewProps {
   onToggleFavorite: (id: string) => void;
 }
 
+interface GenreChip {
+  id: string;
+  labelAr: string;
+  labelEn: string;
+  keywords: string[];
+}
+
+const SMART_GENRES: GenreChip[] = [
+  {id: 'all', labelAr: 'الكل', labelEn: 'All', keywords: []},
+  {id: 'favorites', labelAr: 'المفضلة', labelEn: 'Favorites', keywords: []},
+  {id: 'new', labelAr: 'الإصدارات الجديدة', labelEn: 'New Releases', keywords: []},
+  {id: 'top', labelAr: 'الأكثر مشاهدة', labelEn: 'Most Watched', keywords: []},
+  {id: 'arabic', labelAr: 'الأفلام العربية', labelEn: 'Arabic', keywords: ['arab', 'عرب', 'egypt', 'مصر']},
+  {id: 'maghreb', labelAr: 'جزائرية ومغاربية', labelEn: 'Algerian & Maghreb', keywords: ['alger', 'dz', 'maghreb', 'moroc', 'tunis', 'جزائر', 'مغرب', 'تونس']},
+  {id: 'foreign', labelAr: 'أجنبية وعالمية', labelEn: 'Foreign', keywords: ['english', 'french', 'foreign', 'open', 'blender']},
+  {id: 'indian', labelAr: 'هندية', labelEn: 'Indian', keywords: ['india', 'bollywood', 'hindi', 'هند']},
+  {id: 'animation', labelAr: 'رسوم متحركة', labelEn: 'Animation', keywords: ['animat', 'cartoon', 'blender', 'رسوم', 'كرتون']},
+  {id: 'anime', labelAr: 'أنمي', labelEn: 'Anime', keywords: ['anime', 'manga', 'أنمي', 'انمي']},
+  {id: 'documentary', labelAr: 'وثائقيات', labelEn: 'Documentary', keywords: ['doc', 'travel', 'alpine', 'nature', 'وثائق']},
+  {id: 'comedy', labelAr: 'كوميديا', labelEn: 'Comedy', keywords: ['comedy', 'funny', 'كوميد']},
+  {id: 'action', labelAr: 'أكشن ومغامرات', labelEn: 'Action & Adventure', keywords: ['action', 'advent', 'kinetic', 'sport', 'أكشن', 'مغامر']},
+  {id: 'drama', labelAr: 'دراما', labelEn: 'Drama', keywords: ['drama', 'surreal', 'درام']},
+  {id: 'scifi', labelAr: 'خيال علمي', labelEn: 'Sci-Fi', keywords: ['sci-fi', 'fantasy', 'neo', 'future', 'خيال']},
+  {id: 'family', labelAr: 'العائلات والأطفال', labelEn: 'Family & Kids', keywords: ['family', 'kids', 'bunny', 'أطفال', 'عائل']},
+];
+
+function matchesChip(haystack: string, year: number, rating: number, chip: GenreChip): boolean {
+  if (chip.id === 'all') return true;
+  if (chip.id === 'new') return year >= 2015;
+  if (chip.id === 'top') return rating >= 7.9;
+  const lower = haystack.toLowerCase();
+  return chip.keywords.some((kw) => lower.includes(kw));
+}
+
 export const CinemaView: React.FC<CinemaViewProps> = ({
+  language = 'ar',
   movies,
   series,
   favoriteIds,
@@ -19,33 +55,41 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
   onPlayMedia,
   onToggleFavorite,
 }) => {
+  const isAr = language === 'ar';
   const [section, setSection] = useState<'movies' | 'series'>(initialSection);
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedGenre, setSelectedGenre] = useState<string>('all');
   const [query, setQuery] = useState('');
   const [activeSeries, setActiveSeries] = useState<SeriesItem | null>(null);
   const [selectedSeason, setSelectedSeason] = useState<number>(1);
 
   useEffect(() => {
     setSection(initialSection);
-    setSelectedCategory('All');
+    setSelectedGenre('all');
   }, [initialSection]);
 
-  const categories = useMemo(() => {
+  const activeChip = useMemo(
+    () => SMART_GENRES.find((g) => g.id === selectedGenre) || SMART_GENRES[0],
+    [selectedGenre]
+  );
+
+  // Include dynamic categories from user-imported playlists as extra chips
+  const dynamicCategories = useMemo(() => {
     const list = section === 'movies' ? movies : series;
     const set = new Set<string>();
-    list.forEach((item) => set.add(item.category));
-    return ['All', 'Favorites', ...Array.from(set)];
+    list.forEach((item) => {
+      if (item.category) set.add(item.category);
+    });
+    return Array.from(set);
   }, [section, movies, series]);
 
   const filteredMovies = useMemo(() => {
     return movies.filter((m) => {
-      if (selectedCategory === 'Favorites' && !favoriteIds.includes(m.id)) return false;
-      if (
-        selectedCategory !== 'All' &&
-        selectedCategory !== 'Favorites' &&
-        m.category !== selectedCategory
-      ) {
-        return false;
+      if (selectedGenre === 'favorites' && !favoriteIds.includes(m.id)) return false;
+      if (selectedGenre.startsWith('cat:')) {
+        if (m.category !== selectedGenre.slice(4)) return false;
+      } else if (selectedGenre !== 'favorites') {
+        const hay = `${m.title} ${m.category} ${m.subtitle || ''} ${m.director} ${m.description || ''}`;
+        if (!matchesChip(hay, m.year, Number(m.rating || 0), activeChip)) return false;
       }
       if (query.trim()) {
         const q = query.toLowerCase();
@@ -57,17 +101,16 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
       }
       return true;
     });
-  }, [movies, favoriteIds, selectedCategory, query]);
+  }, [movies, favoriteIds, selectedGenre, activeChip, query]);
 
   const filteredSeries = useMemo(() => {
     return series.filter((s) => {
-      if (selectedCategory === 'Favorites' && !favoriteIds.includes(s.id)) return false;
-      if (
-        selectedCategory !== 'All' &&
-        selectedCategory !== 'Favorites' &&
-        s.category !== selectedCategory
-      ) {
-        return false;
+      if (selectedGenre === 'favorites' && !favoriteIds.includes(s.id)) return false;
+      if (selectedGenre.startsWith('cat:')) {
+        if (s.category !== selectedGenre.slice(4)) return false;
+      } else if (selectedGenre !== 'favorites') {
+        const hay = `${s.title} ${s.category} ${s.creator} ${s.description || ''}`;
+        if (!matchesChip(hay, s.year, 8.0, activeChip)) return false;
       }
       if (query.trim()) {
         const q = query.toLowerCase();
@@ -79,7 +122,7 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
       }
       return true;
     });
-  }, [series, favoriteIds, selectedCategory, query]);
+  }, [series, favoriteIds, selectedGenre, activeChip, query]);
 
   const openSeriesDetail = (item: SeriesItem) => {
     setActiveSeries(item);
@@ -91,8 +134,12 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
     <div className="space-y-8 pb-24 md:pb-16">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div className="space-y-2">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#D4AF37]">
+            <Film className="w-4 h-4" />
+            <span>HAYDI3D CINEMA</span>
+          </div>
           <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F5EFE0]">
-            Movies &amp; Series
+            {isAr ? 'الأفلام والمسلسلات' : 'Movies & Series'}
           </h1>
           <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#111116] border border-white/10">
             <button
@@ -100,7 +147,7 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
               data-tv-focusable="true"
               onClick={() => {
                 setSection('movies');
-                setSelectedCategory('All');
+                setSelectedGenre('all');
               }}
               className={`px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
                 section === 'movies'
@@ -108,14 +155,14 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
                   : 'text-[#A39C8E] hover:text-[#F5EFE0]'
               }`}
             >
-              Movies ({movies.length})
+              {isAr ? `الأفلام (${movies.length})` : `Movies (${movies.length})`}
             </button>
             <button
               type="button"
               data-tv-focusable="true"
               onClick={() => {
                 setSection('series');
-                setSelectedCategory('All');
+                setSelectedGenre('all');
               }}
               className={`px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
                 section === 'series'
@@ -123,38 +170,61 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
                   : 'text-[#A39C8E] hover:text-[#F5EFE0]'
               }`}
             >
-              Series ({series.length})
+              {isAr ? `المسلسلات (${series.length})` : `Series (${series.length})`}
             </button>
           </div>
         </div>
 
         <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-[#D4AF37] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#D4AF37] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${section}...`}
+            placeholder={
+              isAr
+                ? `ابحث في ${section === 'movies' ? 'الأفلام' : 'المسلسلات'}...`
+                : `Search ${section}...`
+            }
             aria-label="Search movies and series"
-            className="w-full min-h-[44px] pl-10 pr-4 rounded-xl bg-[#111116] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0] placeholder:text-[#7B756A]"
+            className="w-full min-h-[44px] ps-10 pe-4 rounded-xl bg-[#111116] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0] placeholder:text-[#7B756A]"
           />
         </div>
       </div>
 
-      {/* Category Filter Row */}
+      {/* Smart Genre & Region Filter Row */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        {categories.map((cat) => {
-          const active = selectedCategory === cat;
+        {SMART_GENRES.map((genre) => {
+          const active = selectedGenre === genre.id;
           return (
             <button
-              key={cat}
+              key={genre.id}
               type="button"
               data-tv-focusable="true"
-              onClick={() => setSelectedCategory(cat)}
-              className={`min-h-[40px] px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+              onClick={() => setSelectedGenre(genre.id)}
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                 active
                   ? 'bg-[#D4AF37]/20 border border-[#D4AF37] text-[#ECD279]'
                   : 'bg-[#111116] border border-white/10 text-[#C7C0B2] hover:border-[#D4AF37]/40'
+              }`}
+            >
+              {isAr ? genre.labelAr : genre.labelEn}
+            </button>
+          );
+        })}
+        {dynamicCategories.map((cat) => {
+          const key = `cat:${cat}`;
+          const active = selectedGenre === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              data-tv-focusable="true"
+              onClick={() => setSelectedGenre(key)}
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                active
+                  ? 'bg-[#D4AF37] text-[#070709] font-semibold'
+                  : 'bg-[#16161F] border border-white/10 text-[#D6CFC2] hover:border-[#D4AF37]/50'
               }`}
             >
               {cat}
@@ -164,144 +234,165 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
       </div>
 
       {/* Movies Grid */}
-      {section === 'movies' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredMovies.map((movie) => {
-            const fav = favoriteIds.includes(movie.id);
-            return (
-              <div
-                key={movie.id}
-                className="group rounded-2xl bg-[#101015] border border-white/10 hover:border-[#D4AF37]/60 overflow-hidden flex flex-col transition-all"
-              >
-                <div className="relative aspect-[16/10] bg-[#14141C] overflow-hidden">
-                  {movie.posterUrl ? (
-                    <img
-                      src={movie.posterUrl}
-                      alt={movie.title}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                    />
-                  ) : (
-                    <div className="w-full h-full p-6 flex flex-col justify-between bg-gradient-to-br from-[#1B1B24] via-[#111117] to-[#08080B]">
-                      <Film className="w-7 h-7 text-[#D4AF37]" />
-                      <div className="font-display text-2xl font-semibold text-[#F5EFE0]">
-                        {movie.title}
+      {section === 'movies' &&
+        (filteredMovies.length === 0 ? (
+          <div className="rounded-2xl bg-[#101015] border border-white/10 p-10 text-center space-y-2">
+            <Film className="w-8 h-8 text-[#D4AF37]/60 mx-auto" />
+            <p className="text-sm text-[#E5DEC9]">
+              {isAr
+                ? 'لا توجد أفلام متاحة حالياً ضمن هذا التصنيف — أضف قائمة اشتراكك المرخصة أو غيّر التصنيف.'
+                : 'No movies match this genre yet — add your authorized playlist or pick another filter.'}
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredMovies.map((movie) => {
+              const fav = favoriteIds.includes(movie.id);
+              return (
+                <div
+                  key={movie.id}
+                  className="group rounded-2xl bg-[#101015] border border-white/10 hover:border-[#D4AF37]/60 overflow-hidden flex flex-col transition-all"
+                >
+                  <div className="relative aspect-[16/10] bg-[#14141C] overflow-hidden">
+                    {movie.posterUrl ? (
+                      <img
+                        src={movie.posterUrl}
+                        alt={movie.title}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-full p-6 flex flex-col justify-between bg-gradient-to-br from-[#1B1B24] via-[#111117] to-[#08080B]">
+                        <Film className="w-7 h-7 text-[#D4AF37]" />
+                        <div className="font-display text-2xl font-semibold text-[#F5EFE0]">
+                          {movie.title}
+                        </div>
                       </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#101015] via-black/25 to-transparent" />
+                    <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs text-[#ECD279]">
+                      <span>
+                        {movie.year} · {movie.duration} · {movie.resolution || 'HD'}
+                      </span>
                     </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#101015] via-black/25 to-transparent" />
-                  <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs text-[#ECD279]">
-                    <span>
-                      {movie.year} · {movie.duration} · {movie.resolution || 'HD'}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="font-display text-2xl font-semibold text-[#F5EFE0]">
-                        {movie.title}
-                      </h2>
-                      <button
-                        type="button"
-                        onClick={() => onToggleFavorite(movie.id)}
-                        aria-label={`Favorite ${movie.title}`}
-                        className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#8C8577] hover:text-[#D4AF37]"
-                      >
-                        <Heart className={`w-4 h-4 ${fav ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`} />
-                      </button>
-                    </div>
-                    <div className="text-xs text-[#9B9588]">
-                      {movie.category} · {movie.director}
-                    </div>
-                    <p className="text-xs text-[#B5AEA0] leading-relaxed line-clamp-2 pt-1">
-                      {movie.description}
-                    </p>
                   </div>
 
-                  <button
-                    type="button"
-                    data-tv-focusable="true"
-                    onClick={() => onPlayMedia(movie)}
-                    className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#ECD279] text-[#070709] text-sm font-semibold flex items-center justify-center gap-2 hover:brightness-105 transition-all"
-                  >
-                    <Play className="w-4 h-4 fill-[#070709]" />
-                    <span>Play Feature</span>
-                  </button>
+                  <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                    <div className="space-y-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <h2 className="font-display text-2xl font-semibold text-[#F5EFE0]">
+                          {movie.title}
+                        </h2>
+                        <button
+                          type="button"
+                          onClick={() => onToggleFavorite(movie.id)}
+                          aria-label={`Favorite ${movie.title}`}
+                          className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#8C8577] hover:text-[#D4AF37]"
+                        >
+                          <Heart className={`w-4 h-4 ${fav ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`} />
+                        </button>
+                      </div>
+                      <div className="text-xs text-[#9B9588]">
+                        {movie.category} · {movie.director}
+                      </div>
+                      <p className="text-xs text-[#B5AEA0] leading-relaxed line-clamp-2 pt-1">
+                        {movie.description}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      data-tv-focusable="true"
+                      onClick={() => onPlayMedia(movie)}
+                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#ECD279] text-[#070709] text-sm font-semibold flex items-center justify-center gap-2 hover:brightness-105 transition-all"
+                    >
+                      <Play className="w-4 h-4 fill-[#070709]" />
+                      <span>{isAr ? 'تشغيل الفيلم' : 'Play Feature'}</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+              );
+            })}
+          </div>
+        ))}
 
       {/* Series Grid */}
-      {section === 'series' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredSeries.map((item) => {
-            const fav = favoriteIds.includes(item.id);
-            const seasonsCount = new Set(item.episodes.map((e) => e.season)).size;
-            return (
-              <div
-                key={item.id}
-                className="group rounded-2xl bg-[#101015] border border-white/10 hover:border-[#D4AF37]/60 overflow-hidden flex flex-col sm:flex-row transition-all"
-              >
-                <div className="sm:w-48 aspect-[3/4] sm:aspect-auto bg-[#14141C] shrink-0 overflow-hidden">
-                  {item.posterUrl ? (
-                    <img
-                      src={item.posterUrl}
-                      alt={item.title}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full p-5 flex flex-col justify-between bg-gradient-to-br from-[#1B1B24] to-[#08080B]">
-                      <Layers className="w-6 h-6 text-[#D4AF37]" />
-                      <span className="font-display text-xl text-[#F5EFE0]">{item.title}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                  <div className="space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="font-display text-2xl font-semibold text-[#F5EFE0]">
-                        {item.title}
-                      </h2>
-                      <button
-                        type="button"
-                        onClick={() => onToggleFavorite(item.id)}
-                        aria-label={`Favorite ${item.title}`}
-                        className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#8C8577] hover:text-[#D4AF37]"
-                      >
-                        <Heart className={`w-4 h-4 ${fav ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`} />
-                      </button>
-                    </div>
-                    <div className="text-xs text-[#D4AF37]">
-                      {item.year} · {seasonsCount} {seasonsCount === 1 ? 'Season' : 'Seasons'} ·{' '}
-                      {item.episodes.length} Episodes · {item.resolution}
-                    </div>
-                    <p className="text-xs text-[#B5AEA0] leading-relaxed">
-                      {item.description}
-                    </p>
+      {section === 'series' &&
+        (filteredSeries.length === 0 ? (
+          <div className="rounded-2xl bg-[#101015] border border-white/10 p-10 text-center space-y-2">
+            <Layers className="w-8 h-8 text-[#D4AF37]/60 mx-auto" />
+            <p className="text-sm text-[#E5DEC9]">
+              {isAr
+                ? 'لا توجد مسلسلات مطابقة حالياً ضمن هذا التصنيف.'
+                : 'No series match this filter yet.'}
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {filteredSeries.map((item) => {
+              const fav = favoriteIds.includes(item.id);
+              const seasonsCount = new Set(item.episodes.map((e) => e.season)).size;
+              return (
+                <div
+                  key={item.id}
+                  className="group rounded-2xl bg-[#101015] border border-white/10 hover:border-[#D4AF37]/60 overflow-hidden flex flex-col sm:flex-row transition-all"
+                >
+                  <div className="sm:w-48 aspect-[3/4] sm:aspect-auto bg-[#14141C] shrink-0 overflow-hidden">
+                    {item.posterUrl ? (
+                      <img
+                        src={item.posterUrl}
+                        alt={item.title}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full p-5 flex flex-col justify-between bg-gradient-to-br from-[#1B1B24] to-[#08080B]">
+                        <Layers className="w-6 h-6 text-[#D4AF37]" />
+                        <span className="font-display text-xl text-[#F5EFE0]">{item.title}</span>
+                      </div>
+                    )}
                   </div>
 
-                  <button
-                    type="button"
-                    data-tv-focusable="true"
-                    onClick={() => openSeriesDetail(item)}
-                    className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#181820] hover:bg-[#D4AF37] text-[#F5EFE0] hover:text-[#070709] border border-[#D4AF37]/30 text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
-                  >
-                    <Layers className="w-4 h-4" />
-                    <span>Browse Episodes</span>
-                  </button>
+                  <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                    <div className="space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <h2 className="font-display text-2xl font-semibold text-[#F5EFE0]">
+                          {item.title}
+                        </h2>
+                        <button
+                          type="button"
+                          onClick={() => onToggleFavorite(item.id)}
+                          aria-label={`Favorite ${item.title}`}
+                          className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#8C8577] hover:text-[#D4AF37]"
+                        >
+                          <Heart className={`w-4 h-4 ${fav ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`} />
+                        </button>
+                      </div>
+                      <div className="text-xs text-[#D4AF37]">
+                        {item.year} · {seasonsCount}{' '}
+                        {isAr ? (seasonsCount === 1 ? 'موسم' : 'مواسم') : seasonsCount === 1 ? 'Season' : 'Seasons'}{' '}
+                        · {item.episodes.length} {isAr ? 'حلقات' : 'Episodes'} · {item.resolution}
+                      </div>
+                      <p className="text-xs text-[#B5AEA0] leading-relaxed">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      data-tv-focusable="true"
+                      onClick={() => openSeriesDetail(item)}
+                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#181820] hover:bg-[#D4AF37] text-[#F5EFE0] hover:text-[#070709] border border-[#D4AF37]/30 text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+                    >
+                      <Layers className="w-4 h-4" />
+                      <span>{isAr ? 'استعراض الحلقات' : 'Browse Episodes'}</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+              );
+            })}
+          </div>
+        ))}
 
       {/* Series Episodes Modal */}
       {activeSeries && (
@@ -339,7 +430,7 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
                       : 'bg-[#181820] text-[#A39C8E] hover:text-white'
                   }`}
                 >
-                  Season {s}
+                  {isAr ? `الموسم ${s}` : `Season ${s}`}
                 </button>
               ))}
             </div>
@@ -381,7 +472,7 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
                       className="min-h-[42px] px-4 py-2 rounded-lg bg-[#D4AF37] text-[#070709] text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap shrink-0 hover:bg-[#ECD279]"
                     >
                       <Play className="w-3.5 h-3.5 fill-[#070709]" />
-                      <span>Play Episode</span>
+                      <span>{isAr ? 'تشغيل الحلقة' : 'Play Episode'}</span>
                     </button>
                   </div>
                 ))}

@@ -349,6 +349,148 @@ export const PlatformLogo: React.FC<PlatformLogoProps> = ({
       );
     }
 
+    case 'shahid': {
+      return (
+        <svg
+          viewBox="0 0 214 58"
+          direction="ltr"
+          role="img"
+          aria-label={name}
+          className={`${sizeClass} block select-none ${className}`}
+        >
+          <circle cx="24" cy="29" r="14" fill="none" stroke="#00C853" strokeWidth="4" />
+          <polygon points="20,22 20,36 32,29" fill="#00C853" />
+          <text
+            x="48"
+            y="40"
+            fill="#FFFFFF"
+            style={{
+              fontFamily: "'Inter', 'Plus Jakarta Sans', sans-serif",
+              fontSize: '34px',
+              fontWeight: 800,
+              letterSpacing: '-0.8px',
+            }}
+          >
+            SHAHID
+          </text>
+        </svg>
+      );
+    }
+
+    case 'starzplay': {
+      return (
+        <svg
+          viewBox="0 0 236 58"
+          direction="ltr"
+          role="img"
+          aria-label={name}
+          className={`${sizeClass} block select-none ${className}`}
+        >
+          <text
+            x="118"
+            y="40"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            style={{
+              fontFamily: "'Inter', 'Plus Jakarta Sans', sans-serif",
+              fontSize: '32px',
+              fontWeight: 900,
+              letterSpacing: '1.5px',
+            }}
+          >
+            STARZ<tspan fill="#00E5FF">PLAY</tspan>
+          </text>
+        </svg>
+      );
+    }
+
+    case 'osnplus': {
+      return (
+        <svg
+          viewBox="0 0 180 58"
+          direction="ltr"
+          role="img"
+          aria-label={name}
+          className={`${sizeClass} block select-none ${className}`}
+        >
+          <text
+            x="82"
+            y="41"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            style={{
+              fontFamily: "'Inter', 'Plus Jakarta Sans', sans-serif",
+              fontSize: '40px',
+              fontWeight: 900,
+              letterSpacing: '2px',
+            }}
+          >
+            OSN
+          </text>
+          <g fill="#FF2D55">
+            <rect x="139" y="16" width="6" height="26" rx="3" />
+            <rect x="129" y="26" width="26" height="6" rx="3" />
+          </g>
+        </svg>
+      );
+    }
+
+    case 'tod': {
+      return (
+        <svg
+          viewBox="0 0 160 58"
+          direction="ltr"
+          role="img"
+          aria-label={name}
+          className={`${sizeClass} block select-none ${className}`}
+        >
+          <text
+            x="80"
+            y="42"
+            textAnchor="middle"
+            fill="#C084FC"
+            style={{
+              fontFamily: "'Inter', 'Plus Jakarta Sans', sans-serif",
+              fontSize: '42px',
+              fontWeight: 900,
+              letterSpacing: '4px',
+            }}
+          >
+            TOD
+          </text>
+        </svg>
+      );
+    }
+
+    case 'crunchyroll': {
+      return (
+        <svg
+          viewBox="0 0 236 58"
+          direction="ltr"
+          role="img"
+          aria-label={name}
+          className={`${sizeClass} block select-none ${className}`}
+        >
+          <circle cx="24" cy="29" r="16" fill="#F47521" />
+          <circle cx="27" cy="29" r="10.5" fill="#070709" />
+          <circle cx="29.5" cy="29" r="6" fill="#F47521" />
+          <text
+            x="48"
+            y="39"
+            fill="#F47521"
+            style={{
+              fontFamily: "'Inter', 'Plus Jakarta Sans', sans-serif",
+              fontSize: '28px',
+              fontWeight: 800,
+              letterSpacing: '-0.8px',
+            }}
+          >
+            crunchyroll
+          </text>
+        </svg>
+      );
+    }
+
     default:
       return (
         <span className="font-display text-2xl font-bold tracking-wide text-[#F5EFE0]">

@@ -211,6 +211,58 @@ export const FavoritesView: React.FC<FavoritesViewProps> = ({
               </div>
             </section>
           )}
+          {favSeries.length > 0 && (
+            <section className="space-y-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#ECD279]">
+                <Film className="w-4 h-4" />
+                <span>{isAr ? 'المسلسلات المفضلة' : 'Favorite Series'}</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {favSeries.map((s) => (
+                  <div
+                    key={s.id}
+                    className="rounded-xl bg-[#101015] border border-white/10 p-4 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs text-[#D4AF37]">
+                        {s.category} · {s.episodes.length} {isAr ? 'حلقات' : 'episodes'}
+                      </div>
+                      <div className="text-sm font-semibold text-[#F5EFE0] truncate">{s.title}</div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {s.episodes[0] && (
+                        <button
+                          type="button"
+                          data-tv-focusable="true"
+                          onClick={() =>
+                            onPlayMedia({
+                              id: s.episodes[0].id,
+                              title: `${s.title} — ${s.episodes[0].title}`,
+                              streamUrl: s.episodes[0].streamUrl,
+                              category: s.category,
+                              kind: 'episode',
+                              posterUrl: s.posterUrl,
+                            })
+                          }
+                          className="min-h-[38px] px-3 rounded-lg bg-[#D4AF37] text-[#070709] text-xs font-semibold flex items-center gap-1"
+                        >
+                          <Play className="w-3.5 h-3.5 fill-[#070709]" />
+                          <span>{isAr ? 'تشغيل' : 'Watch'}</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onToggleFavorite(s.id)}
+                        className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-[#8C8577] hover:text-red-300"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       )}
     </div>

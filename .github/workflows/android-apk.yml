@@ -6,10 +6,12 @@ on:
     branches: [main]
     paths:
       - 'src/**'
-      - 'components/**'
-      - 'App.tsx'
+      - 'public/**'
+      - 'index.html'
+      - 'vite.config.ts'
       - 'package.json'
       - 'capacitor.config.ts'
+      - 'android/app/src/main/AndroidManifest.xml'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -36,32 +38,54 @@ jobs:
       - name: Install web dependencies
         run: npm install
 
+      - name: TypeScript type check
+        run: npm run lint
+
       - name: Build web application
         run: npm run build
 
-      - name: Generate a clean Capacitor Android project
+      - name: Generate clean Capacitor Android project
         run: |
           npm install @capacitor/android@^8.6.3
           rm -rf android
           npx cap add android
           npx cap sync android
 
-      - name: Enable Android TV launcher support
+      - name: Enable Android TV, cleartext streams, and official app queries
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          s = s.replace(
-              '<application',
-              '<uses-feature android:name="android.software.leanback" android:required="false" />\n    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />\n    <application',
-              1
-          )
-          s = s.replace(
-              '<category android:name="android.intent.category.LAUNCHER" />',
-              '<category android:name="android.intent.category.LAUNCHER" />\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />',
-              1
-          )
+          block = "\n".join([
+              '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
+              '    <uses-permission android:name="android.permission.WAKE_LOCK" />',
+              '    <uses-feature android:name="android.software.leanback" android:required="false" />',
+              '    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />',
+              '    <queries>',
+              '        <package android:name="com.netflix.mediaclient" />',
+              '        <package android:name="com.wbd.stream" />',
+              '        <package android:name="com.disney.disneyplus" />',
+              '        <package android:name="com.amazon.avod.thirdpartyclient" />',
+              '        <package android:name="com.google.android.youtube.tv" />',
+              '        <package android:name="com.apple.atve.androidtv.appletv" />',
+              '        <package android:name="com.spotify.tv.android" />',
+              '        <package android:name="tv.twitch.android.app" />',
+              '        <package android:name="net.mbc.shahidTV" />',
+              '        <package android:name="com.parsifal.starz" />',
+              '        <package android:name="com.osn.go" />',
+              '        <package android:name="com.todtv.tod" />',
+              '        <package android:name="com.crunchyroll.crunchyroid" />',
+              '    </queries>',
+              '    <application android:usesCleartextTraffic="true"',
+          ])
+          s = s.replace("<application", block, 1)
+          if "LEANBACK_LAUNCHER" not in s:
+              s = s.replace(
+                  '<category android:name="android.intent.category.LAUNCHER" />',
+                  '<category android:name="android.intent.category.LAUNCHER" />\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />',
+                  1
+              )
           p.write_text(s)
           PY
 

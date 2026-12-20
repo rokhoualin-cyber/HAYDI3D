@@ -7,6 +7,7 @@ import {
   Grid2x2,
   Heart,
   LayoutGrid,
+  Moon,
   Play,
   QrCode,
   RefreshCw,
@@ -28,7 +29,7 @@ import {
   SeriesItem,
   WatchProgressEntry,
 } from '../types/iptv';
-import {HERO_BACKDROP_URL, OFFICIAL_STREAMING_SERVICES} from '../data/legalCatalog';
+import {APP_COVER_URL, OFFICIAL_STREAMING_SERVICES} from '../data/legalCatalog';
 import {getTranslations} from '../utils/i18n';
 import {
   getPlatformSubscriptionContent,
@@ -107,6 +108,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
     {tab: 'kids', label: t.kids, Icon: Sparkles},
     {tab: 'sports', label: t.sports, Icon: Trophy},
     {tab: 'documentary', label: t.documentary, Icon: Compass},
+    {tab: 'islamic', label: t.islamic, Icon: Moon},
     {tab: 'epg', label: t.epgGuide, Icon: CalendarClock},
     {tab: 'multiscreen', label: t.multiScreen, Icon: LayoutGrid},
     {tab: 'catchup', label: t.catchUp, Icon: RotateCcw},
@@ -119,8 +121,8 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
       <section className="relative overflow-hidden rounded-2xl border border-[#D4AF37]/25 bg-[#0D0D12]">
         <div className="relative min-h-[340px] md:min-h-[430px] flex items-end">
           <img
-            src={HERO_BACKDROP_URL}
-            alt="haydi 3d private screening lounge"
+            src={APP_COVER_URL}
+            alt="haydi 3d modern cinema cover"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
@@ -222,7 +224,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
           {hubTiles.map(({tab, label, Icon}) => (
             <button
               key={tab}

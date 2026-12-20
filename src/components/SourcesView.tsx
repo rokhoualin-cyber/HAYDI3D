@@ -75,6 +75,26 @@ function getExpiryMeta(expiresAt: string | undefined, lang: AppLanguage): {
   };
 }
 
+function normalizeHttpUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `http://${trimmed}`;
+}
+
+async function safeParseApiJson<T>(res: Response): Promise<T & {error?: string}> {
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as T & {error?: string};
+  } catch {
+    return {
+      error: res.ok
+        ? 'Unexpected response format from server.'
+        : `Server returned HTTP ${res.status}.`,
+    } as T & {error?: string};
+  }
+}
+
 export const SourcesView: React.FC<SourcesViewProps> = ({
   language,
   autoAiEnabled,
@@ -166,7 +186,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       rawText: string,
       name: string,
       meta?: {url?: string; latencyMs?: number; expiresAt?: string; replaceSourceId?: string}
-    ) => {
+    ): boolean => {
       const sourceId = meta?.replaceSourceId || `m3u-${Date.now()}`;
       const cleanName = name.trim() || (isAr ? 'اشتراك M3U مصرح' : 'Authorized M3U Playlist');
       const parsed = parseM3UPlaylist(rawText, sourceId, cleanName, 100 + channels.length);
@@ -178,7 +198,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
             ? 'لم يتم العثور على روابط بث صالحة (HTTP/HTTPS) داخل القائمة.'
             : 'No playable HTTP/HTTPS stream URLs were found in this M3U playlist.',
         });
-        return;
+        return false;
       }
 
       const sourceRecord: PlaylistSource = {
@@ -214,34 +234,44 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       if (autoAiEnabled && parsed.channels.length > 0) {
         runAiClassify(sourceId, parsed.channels);
       }
+      return true;
     },
     [channels.length, isAr, autoAiEnabled, onAddParsedSource, onReplaceSourceContent, runAiClassify]
   );
 
   const handleM3uUrlSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!m3uUrl.trim()) return;
+    const normalized = normalizeHttpUrl(m3uUrl);
+    if (!normalized) {
+      setStatusMsg({
+        kind: 'err',
+        text: isAr ? 'أدخل رابط M3U صحيح أولاً.' : 'Please enter a valid M3U URL first.',
+      });
+      return;
+    }
     setBusy(true);
     setStatusMsg(null);
     try {
       const res = await fetch('/api/iptv/fetch-m3u', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({url: m3uUrl.trim()}),
+        body: JSON.stringify({url: normalized}),
       });
-      const json = (await res.json()) as {content?: string; latencyMs?: number; error?: string};
+      const json = await safeParseApiJson<{content?: string; latencyMs?: number}>(res);
       if (!res.ok || !json.content) {
-        throw new Error(json.error || 'Failed to fetch playlist.');
+        throw new Error(json.error || (isAr ? 'تعذر جلب القائمة.' : 'Failed to fetch playlist.'));
       }
-      importM3UText(json.content, m3uName || 'Remote M3U Subscription', {
-        url: m3uUrl.trim(),
+      const ok = importM3UText(json.content, m3uName || 'Remote M3U Subscription', {
+        url: normalized,
         latencyMs: json.latencyMs,
         expiresAt: m3uExpiry || undefined,
       });
-      setM3uUrl('');
-      setM3uName('');
-      setM3uExpiry('');
-      setActiveTab('manage');
+      if (ok) {
+        setM3uUrl('');
+        setM3uName('');
+        setM3uExpiry('');
+        setActiveTab('manage');
+      }
     } catch (err) {
       setStatusMsg({
         kind: 'err',
@@ -262,7 +292,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({url: src.url}),
         });
-        const json = (await res.json()) as {content?: string; latencyMs?: number; error?: string};
+        const json = await safeParseApiJson<{content?: string; latencyMs?: number}>(res);
         if (!res.ok || !json.content) {
           throw new Error(json.error || 'Sync failed.');
         }
@@ -294,7 +324,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({url: probeTarget}),
       });
-      const probe = (await res.json()) as {ok?: boolean; status?: number; latencyMs?: number; error?: string};
+      const probe = await safeParseApiJson<{ok?: boolean; status?: number; latencyMs?: number}>(res);
       onUpdateSource(src.id, {
         latencyMs: probe.latencyMs,
         accountStatus: probe.ok ? 'Active' : probe.error || `HTTP ${probe.status || 'ERR'}`,
@@ -323,12 +353,15 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     const reader = new FileReader();
     reader.onload = () => {
       const text = typeof reader.result === 'string' ? reader.result : '';
-      importM3UText(text, m3uName || file.name.replace(/\.(m3u8?|txt)$/i, ''), {
+      const ok = importM3UText(text, m3uName || file.name.replace(/\.(m3u8?|txt)$/i, ''), {
         expiresAt: m3uExpiry || undefined,
       });
-      setActiveTab('manage');
+      if (ok) {
+        setActiveTab('manage');
+      }
     };
     reader.readAsText(file);
+    e.target.value = '';
   };
 
   const handleXtreamSubmit = async (
@@ -336,13 +369,20 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     override?: {name: string; url: string; username: string; password: string}
   ) => {
     e?.preventDefault();
-    const rawServerUrl = (override?.url ?? xtServer).trim();
-    const serverUrl = rawServerUrl && !/^https?:\/\//i.test(rawServerUrl) ? `http://${rawServerUrl}` : rawServerUrl;
+    const serverUrl = normalizeHttpUrl(override?.url ?? xtServer);
     const username = (override?.username ?? xtUser).trim();
     const password = override?.password ?? xtPass;
     const label = (override?.name ?? xtName).trim() || 'Xtream Codes Server';
 
-    if (!serverUrl || !username || !password) return;
+    if (!serverUrl || !username || !password) {
+      setStatusMsg({
+        kind: 'err',
+        text: isAr
+          ? 'يرجى إدخال رابط السيرفر واسم المستخدم وكلمة المرور.'
+          : 'Please enter server URL, username, and password.',
+      });
+      return;
+    }
     setBusy(true);
     setStatusMsg(null);
 
@@ -352,7 +392,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({serverUrl, username, password}),
       });
-      const authJson = (await authRes.json()) as {
+      const authJson = await safeParseApiJson<{
         data?: {
           user_info?: {
             auth?: number;
@@ -364,8 +404,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           };
         };
         latencyMs?: number;
-        error?: string;
-      };
+      }>(authRes);
       if (!authRes.ok || !authJson.data) {
         throw new Error(authJson.error || 'Xtream authentication failed.');
       }
@@ -378,47 +417,67 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
         );
       }
 
-      const requestXtream = (action: string) =>
+      const [liveCatRes, vodCatRes, liveRes, vodRes, seriesRes] = await Promise.all([
         fetch('/api/iptv/xtream', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({serverUrl, username, password, action}),
-        });
-      const [
-        liveRes, vodRes, seriesRes,
-        liveCategoriesRes, vodCategoriesRes, seriesCategoriesRes,
-      ] = await Promise.all([
-        requestXtream('get_live_streams'),
-        requestXtream('get_vod_streams'),
-        requestXtream('get_series'),
-        requestXtream('get_live_categories'),
-        requestXtream('get_vod_categories'),
-        requestXtream('get_series_categories'),
+          body: JSON.stringify({serverUrl, username, password, action: 'get_live_categories'}),
+        }),
+        fetch('/api/iptv/xtream', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({serverUrl, username, password, action: 'get_vod_categories'}),
+        }),
+        fetch('/api/iptv/xtream', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({serverUrl, username, password, action: 'get_live_streams'}),
+        }),
+        fetch('/api/iptv/xtream', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({serverUrl, username, password, action: 'get_vod_streams'}),
+        }),
+        fetch('/api/iptv/xtream', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({serverUrl, username, password, action: 'get_series'}),
+        }),
       ]);
 
-      const responses = [liveRes, vodRes, seriesRes, liveCategoriesRes, vodCategoriesRes, seriesCategoriesRes];
-      const failedResponse = responses.find((response) => !response.ok);
-      if (failedResponse) {
-        throw new Error(`Xtream request failed with HTTP ${failedResponse.status}. Check account permissions and server availability.`);
+      const liveCatJson = await safeParseApiJson<{data?: Array<{category_id?: string; category_name?: string}>}>(liveCatRes);
+      const vodCatJson = await safeParseApiJson<{data?: Array<{category_id?: string; category_name?: string}>}>(vodCatRes);
+      const liveJson = await safeParseApiJson<{data?: Array<Record<string, unknown>>}>(liveRes);
+      const vodJson = await safeParseApiJson<{data?: Array<Record<string, unknown>>}>(vodRes);
+      const seriesJson = await safeParseApiJson<{data?: Array<Record<string, unknown>>}>(seriesRes);
+
+      const liveCatMap = new Map<string, string>();
+      if (Array.isArray(liveCatJson.data)) {
+        liveCatJson.data.forEach((c) => {
+          if (c.category_id && c.category_name) {
+            liveCatMap.set(String(c.category_id), String(c.category_name));
+          }
+        });
       }
-      const [
-        liveJson, vodJson, seriesJson,
-        liveCategoriesJson, vodCategoriesJson, seriesCategoriesJson,
-      ] = await Promise.all(responses.map((response) => response.json())) as Array<{data?: Array<Record<string, unknown>>}>;
-      const categoryMap = (items: Array<Record<string, unknown>> | undefined) =>
-        new Map((Array.isArray(items) ? items : []).map((item) => [String(item.category_id ?? item.id ?? ''), String(item.category_name ?? item.name ?? '')]));
-      const liveCategoryNames = categoryMap(liveCategoriesJson.data);
-      const vodCategoryNames = categoryMap(vodCategoriesJson.data);
-      const seriesCategoryNames = categoryMap(seriesCategoriesJson.data);
+      const vodCatMap = new Map<string, string>();
+      if (Array.isArray(vodCatJson.data)) {
+        vodCatJson.data.forEach((c) => {
+          if (c.category_id && c.category_name) {
+            vodCatMap.set(String(c.category_id), String(c.category_name));
+          }
+        });
+      }
 
       const sourceId = `xt-${Date.now()}`;
       const cleanBase = serverUrl.replace(/\/+$/, '');
 
       const liveList = Array.isArray(liveJson.data) ? liveJson.data : [];
-      const importedChannels: Channel[] = liveList.map((item, idx) => {
+      const importedChannels: Channel[] = liveList.slice(0, 400).map((item, idx) => {
         const streamId = String(item.stream_id || idx + 1);
         const name = String(item.name || `Channel ${idx + 1}`);
         const icon = typeof item.stream_icon === 'string' ? item.stream_icon : undefined;
+        const catId = item.category_id !== undefined ? String(item.category_id) : '';
+        const realCategory = liveCatMap.get(catId) || 'Xtream Live TV';
         return {
           id: `${sourceId}-live-${streamId}`,
           title: name,
@@ -426,7 +485,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           streamUrl: `${cleanBase}/live/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}.m3u8`,
           backupStreamUrl: `${cleanBase}/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${streamId}`,
           posterUrl: icon,
-          category: liveCategoryNames.get(String(item.category_id ?? '')) || 'Xtream Live TV',
+          category: realCategory,
           kind: 'live',
           channelNumber: 200 + channels.length + idx,
           resolution: name.toLowerCase().includes('4k') ? '4K UHD' : 'HD',
@@ -440,11 +499,13 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       });
 
       const vodList = Array.isArray(vodJson.data) ? vodJson.data : [];
-      const importedMovies: MovieItem[] = vodList.map((item, idx) => {
+      const importedMovies: MovieItem[] = vodList.slice(0, 200).map((item, idx) => {
         const streamId = String(item.stream_id || idx + 1);
         const ext = String(item.container_extension || 'mp4');
         const name = String(item.name || `Film ${idx + 1}`);
         const icon = typeof item.stream_icon === 'string' ? item.stream_icon : undefined;
+        const catId = item.category_id !== undefined ? String(item.category_id) : '';
+        const realCategory = vodCatMap.get(catId) || 'Xtream Cinema';
         return {
           id: `${sourceId}-vod-${streamId}`,
           title: name,
@@ -452,7 +513,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           year: new Date().getFullYear(),
           duration: 'Feature',
           director: label,
-          category: vodCategoryNames.get(String(item.category_id ?? '')) || 'Xtream Cinema',
+          category: realCategory,
           kind: 'movie',
           resolution: 'HD',
           posterUrl: icon,
@@ -465,10 +526,10 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       });
 
       const seriesList = Array.isArray(seriesJson.data) ? seriesJson.data : [];
-      const importedSeries: SeriesItem[] = seriesList.map((item, idx) => ({
+      const importedSeries: SeriesItem[] = seriesList.slice(0, 60).map((item, idx) => ({
         id: `${sourceId}-ser-${String(item.series_id || idx + 1)}`,
         title: String(item.name || `Series ${idx + 1}`),
-        category: seriesCategoryNames.get(String(item.category_id ?? '')) || 'Xtream Series',
+        category: 'Xtream Series',
         year: Number(item.releaseDate?.toString().slice(0, 4)) || new Date().getFullYear(),
         posterUrl: typeof item.cover === 'string' ? item.cover : undefined,
         resolution: 'HD',
@@ -527,7 +588,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     override?: {name: string; url: string; mac: string}
   ) => {
     e?.preventDefault();
-    const portalUrl = (override?.url ?? stUrl).trim();
+    const portalUrl = normalizeHttpUrl(override?.url ?? stUrl);
     const mac = (override?.mac ?? stMac).trim().toUpperCase();
     const label = (override?.name ?? stName).trim() || 'Stalker Portal';
 
@@ -541,12 +602,11 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({portalUrl, mac}),
       });
-      const json = (await res.json()) as {
+      const json = await safeParseApiJson<{
         channels?: Array<Record<string, unknown>>;
         accountInfo?: {expireDate?: string; status?: string};
         latencyMs?: number;
-        error?: string;
-      };
+      }>(res);
 
       if (!res.ok) {
         throw new Error(json.error || 'Stalker Portal handshake failed.');
@@ -556,6 +616,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       const sourceId = `st-${Date.now()}`;
       const imported: Channel[] = raw
         .filter((ch) => typeof ch.cmd === 'string')
+        .slice(0, 400)
         .map((ch, idx) => {
           const cmd = String(ch.cmd).replace(/^ffmpeg\s+/i, '').trim();
           const name = String(ch.name || `Portal CH ${idx + 1}`);
@@ -626,15 +687,25 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
   const createQrSession = useCallback(async () => {
     try {
       const res = await fetch('/api/connect/session', {method: 'POST'});
-      const data = (await res.json()) as {code: string};
-      if (data.code) {
+      const data = await safeParseApiJson<{code?: string}>(res);
+      if (res.ok && data.code) {
         setPairCode(data.code);
         setPairStatus('waiting');
+      } else {
+        setStatusMsg({
+          kind: 'err',
+          text: isAr
+            ? 'تعذر إنشاء رمز QR حالياً — يرجى إعادة المحاولة.'
+            : data.error || 'Unable to initialize QR pairing session.',
+        });
       }
     } catch {
-      setStatusMsg({kind: 'err', text: 'Unable to initialize QR pairing session.'});
+      setStatusMsg({
+        kind: 'err',
+        text: isAr ? 'تعذر إنشاء رمز QR حالياً.' : 'Unable to initialize QR pairing session.',
+      });
     }
-  }, []);
+  }, [isAr]);
 
   useEffect(() => {
     if (activeTab === 'qr' && !pairCode) {
@@ -977,7 +1048,9 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 {isAr ? 'رابط القائمة (HTTP/HTTPS)' : 'Playlist URL (HTTP/HTTPS)'}
               </label>
               <input
-                type="url"
+                type="text"
+                inputMode="url"
+                dir="ltr"
                 required
                 value={m3uUrl}
                 onChange={(e) => setM3uUrl(e.target.value)}
@@ -1038,10 +1111,13 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
               type="button"
               data-tv-focusable="true"
               onClick={() => {
-                importM3UText(m3uRawText, m3uName || 'Pasted M3U Playlist', {
+                const ok = importM3UText(m3uRawText, m3uName || 'Pasted M3U Playlist', {
                   expiresAt: m3uExpiry || undefined,
                 });
-                setActiveTab('manage');
+                if (ok) {
+                  setM3uRawText('');
+                  setActiveTab('manage');
+                }
               }}
               disabled={!m3uRawText.trim()}
               className="w-full min-h-[44px] rounded-xl bg-[#181820] hover:bg-[#D4AF37] hover:text-[#070709] border border-[#D4AF37]/30 disabled:opacity-40 text-sm font-medium text-[#F5EFE0] transition-colors"
@@ -1084,11 +1160,13 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 {isAr ? 'رابط السيرفر (http/https)' : 'Server URL (http/https)'}
               </label>
               <input
-                type="url"
+                type="text"
+                inputMode="url"
+                dir="ltr"
                 required
                 value={xtServer}
                 onChange={(e) => setXtServer(e.target.value)}
-                placeholder="https://portal.example.com:8080"
+                placeholder="http://portal.example.com:8080"
                 className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#09090D] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0]"
               />
             </div>
@@ -1168,7 +1246,9 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 {isAr ? 'رابط البوابة' : 'Portal URL'}
               </label>
               <input
-                type="url"
+                type="text"
+                inputMode="url"
+                dir="ltr"
                 required
                 value={stUrl}
                 onChange={(e) => setStUrl(e.target.value)}

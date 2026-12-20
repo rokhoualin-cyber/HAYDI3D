@@ -1,6 +1,7 @@
 import {Channel, EpgProgram, MovieItem, OfficialServiceLink, SeriesItem, UserProfile} from '../types/iptv';
 
 export const HERO_BACKDROP_URL = '/src/assets/images/hero_cinema_backdrop_1795869700079.jpg';
+export const APP_COVER_URL = '/src/assets/images/app_cover_modern.jpg';
 export const BRAND_EMBLEM_URL = '/src/assets/images/app_gold_emblem_1795869700090.jpg';
 
 function buildDailySchedule(prefix: string, category: string, slots: [string, string][]): EpgProgram[] {
@@ -513,6 +514,51 @@ export const OFFICIAL_STREAMING_SERVICES: OfficialServiceLink[] = [
     webUrl: 'https://www.twitch.tv',
     androidPackage: 'tv.twitch.android.app',
     accentHex: '#9146FF',
+  },
+  {
+    id: 'shahid',
+    name: 'Shahid',
+    subtitle: 'MBC Arabic Originals & Live',
+    category: 'Cinema',
+    webUrl: 'https://shahid.mbc.net',
+    androidPackage: 'net.mbc.shahidTV',
+    accentHex: '#00C853',
+  },
+  {
+    id: 'starzplay',
+    name: 'STARZPLAY',
+    subtitle: 'MENA Movies, Series & Sports',
+    category: 'Cinema',
+    webUrl: 'https://starzplay.com',
+    androidPackage: 'com.parsifal.starz',
+    accentHex: '#00E5FF',
+  },
+  {
+    id: 'osnplus',
+    name: 'OSN+',
+    subtitle: 'Exclusive Cinema & Drama',
+    category: 'Cinema',
+    webUrl: 'https://osnplus.com',
+    androidPackage: 'com.osn.go',
+    accentHex: '#FF2D55',
+  },
+  {
+    id: 'tod',
+    name: 'TOD',
+    subtitle: 'Official beIN Sports & Cinema',
+    category: 'Live',
+    webUrl: 'https://www.tod.tv',
+    androidPackage: 'com.todtv.tod',
+    accentHex: '#A855F7',
+  },
+  {
+    id: 'crunchyroll',
+    name: 'Crunchyroll',
+    subtitle: 'Official Anime & Simulcasts',
+    category: 'Cinema',
+    webUrl: 'https://www.crunchyroll.com',
+    androidPackage: 'com.crunchyroll.crunchyroid',
+    accentHex: '#F47521',
   },
 ];
 

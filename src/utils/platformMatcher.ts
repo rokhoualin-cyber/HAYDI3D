@@ -17,6 +17,11 @@ const EXACT_KEYWORDS: Record<OfficialServiceLink['id'], string[]> = {
   appletv: ['apple tv', 'appletv', 'apple+', 'ابل تي في', 'آبل'],
   spotify: ['spotify', 'radio', 'fm', 'سبوتيفاي', 'راديو'],
   twitch: ['twitch', 'esports', 'تويتش'],
+  shahid: ['shahid', 'mbc', 'شاهد', 'إم بي سي', 'ام بي سي'],
+  starzplay: ['starz', 'starzplay', 'ستارز', 'ستارز بلاي'],
+  osnplus: ['osn', 'osn+', 'أو إس إن', 'او اس ان'],
+  tod: ['tod', 'bein', 'تود', 'بي إن', 'بي ان'],
+  crunchyroll: ['crunchyroll', 'anime', 'أنمي', 'انمي', 'كرانشي'],
 };
 
 const SMART_CATEGORY_KEYWORDS: Record<OfficialServiceLink['id'], string[]> = {
@@ -28,6 +33,11 @@ const SMART_CATEGORY_KEYWORDS: Record<OfficialServiceLink['id'], string[]> = {
   appletv: ['4k', 'uhd', 'master', 'hdr', 'sci-fi', 'cinema', 'arts', 'سينما', 'فن', 'reference'],
   spotify: ['music', 'culture', 'arts', 'sound', 'audio', 'موسيقى', 'أغاني', 'ثقافة', 'طرب'],
   twitch: ['sports', 'sport', 'adventure', 'gaming', 'rally', 'red bull', 'رياضة', 'ألعاب', 'مغامرة'],
+  shahid: ['arabic', 'maghreb', 'algeria', 'drama', 'series', 'عرب', 'جزائر', 'مغارب', 'دراما', 'مسلسلات', 'news'],
+  starzplay: ['movie', 'cinema', 'action', 'sports', 'drama', 'أفلام', 'رياضة', 'أكشن'],
+  osnplus: ['drama', 'cinema', 'series', 'documentary', 'دراما', 'سينما', 'مسلسلات'],
+  tod: ['sport', 'sports', 'live', 'football', 'soccer', 'رياضة', 'مبار', 'كرة', 'red bull'],
+  crunchyroll: ['anime', 'animation', 'fantasy', 'kids', 'أنمي', 'رسوم', 'كرتون', 'blender'],
 };
 
 export interface PlatformMatchedContent {
@@ -48,7 +58,7 @@ export function getPlatformSubscriptionContent(
   channels: Channel[],
   movies: MovieItem[],
   series: SeriesItem[],
-  _mapping?: PlatformMapping
+  mapping?: PlatformMapping
 ): PlatformMatchedContent {
   const exact = EXACT_KEYWORDS[platformId] || [];
   const smart = SMART_CATEGORY_KEYWORDS[platformId] || [];
@@ -56,6 +66,10 @@ export function getPlatformSubscriptionContent(
   const exactChannels: Channel[] = [];
   const smartChannels: Channel[] = [];
   for (const ch of channels) {
+    if (mapping?.channelIds?.includes(ch.id) || mapping?.categories?.includes(ch.category)) {
+      exactChannels.push(ch);
+      continue;
+    }
     const haystack = `${ch.title} ${ch.category} ${ch.subtitle || ''} ${ch.sourceName || ''}`;
     if (matchesAny(haystack, exact)) {
       exactChannels.push(ch);
