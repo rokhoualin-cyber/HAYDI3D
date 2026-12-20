@@ -242,7 +242,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
         url: meta?.url,
         channelCount: parsed.channels.length,
         vodCount: parsed.movies.length,
-        seriesCount: 0,
+        seriesCount: parsed.series.length,
         addedAt: new Date().toLocaleDateString(),
         lastSyncedAt: new Date().toLocaleTimeString(),
         accountStatus: 'Active',
@@ -253,16 +253,16 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       };
 
       if (meta?.replaceSourceId) {
-        onReplaceSourceContent(sourceRecord, parsed.channels, parsed.movies);
+        onReplaceSourceContent(sourceRecord, parsed.channels, parsed.movies, parsed.series);
       } else {
-        onAddParsedSource(sourceRecord, parsed.channels, parsed.movies);
+        onAddParsedSource(sourceRecord, parsed.channels, parsed.movies, parsed.series);
       }
 
       setStatusMsg({
         kind: 'ok',
         text: isAr
-          ? `تم استيراد ${parsed.channels.length} قناة و ${parsed.movies.length} فيلم من "${cleanName}".`
-          : `Imported ${parsed.channels.length} channels and ${parsed.movies.length} VOD titles from "${cleanName}".`,
+          ? `تم استيراد ${parsed.channels.length} قناة و ${parsed.movies.length} فيلم و ${parsed.series.length} مسلسل من "${cleanName}".`
+          : `Imported ${parsed.channels.length} channels, ${parsed.movies.length} VOD titles and ${parsed.series.length} series from "${cleanName}".`,
       });
 
       if (autoAiEnabled && parsed.channels.length > 0) {
