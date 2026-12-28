@@ -65,7 +65,7 @@ export const ScreensaverOverlay: React.FC<ScreensaverOverlayProps> = ({
       onClick={onExit}
       onTouchStart={onExit}
       onMouseMove={onExit}
-      className="fixed inset-0 z-[100] bg-[#070709] cursor-pointer overflow-hidden flex flex-col items-center justify-center select-none"
+      className="fixed inset-0 z-[100] bg-[#071A1B] cursor-pointer overflow-hidden flex flex-col items-center justify-center select-none"
     >
       <Dynamic3DBackground background={bg} className="!z-0" />
 
@@ -73,26 +73,26 @@ export const ScreensaverOverlay: React.FC<ScreensaverOverlayProps> = ({
       <div className="relative z-10 text-center px-6 space-y-5">
         <div
           dir="ltr"
-          className="font-mono-tabular text-6xl sm:text-8xl md:text-9xl font-semibold tracking-tight text-[#FFF8E7] drop-shadow-[0_12px_40px_rgba(0,0,0,0.85)] flex items-baseline justify-center gap-2"
+          className="font-mono-tabular text-6xl sm:text-8xl md:text-9xl font-semibold tracking-tight text-[#FFF3DC] drop-shadow-[0_12px_40px_rgba(0,0,0,0.85)] flex items-baseline justify-center gap-2"
         >
           <span>{hours}</span>
-          <span className="text-[#D4AF37] animate-pulse">:</span>
+          <span className="text-[#E3A736] animate-pulse">:</span>
           <span>{minutes}</span>
-          <span className="text-3xl sm:text-5xl md:text-6xl text-[#ECD279]/90 font-normal ms-1">
+          <span className="text-3xl sm:text-5xl md:text-6xl text-[#F8CB6B]/90 font-normal ms-1">
             {seconds}
           </span>
         </div>
 
-        <div className="text-base sm:text-xl font-medium text-[#E5DEC9] tracking-wide drop-shadow-[0_4px_18px_rgba(0,0,0,0.9)]">
+        <div className="text-base sm:text-xl font-medium text-[#EFE2C8] tracking-wide drop-shadow-[0_4px_18px_rgba(0,0,0,0.9)]">
           {dateText}
         </div>
 
-        <div className="text-xs sm:text-sm text-[#D4AF37]/90 font-display tracking-widest uppercase drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+        <div className="text-xs sm:text-sm text-[#E3A736]/90 font-display tracking-widest uppercase drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
           haydi 3d · {isAr ? bg.titleAr : bg.titleEn}
         </div>
       </div>
 
-      <div className="absolute bottom-8 z-10 text-xs text-[#C7C0B2]/75 tracking-wide">
+      <div className="absolute bottom-8 z-10 text-xs text-[#D9CDB4]/75 tracking-wide">
         {isAr ? 'المس الشاشة أو اضغط أي زر للمتابعة' : 'Touch or press any key to resume'}
       </div>
     </div>

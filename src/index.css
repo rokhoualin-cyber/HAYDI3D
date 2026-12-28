@@ -2,8 +2,8 @@
 
 @layer base {
   :root {
-    --bg-obsidian: #070709;
-    --bg-surface: #111116;
+    --bg-obsidian: #071A1B;
+    --bg-surface: #0E2C2D;
     --bg-elevated: #17171d;
     --gold-primary: #d4af37;
     --gold-bright: #ecd279;
@@ -13,7 +13,7 @@
   }
 
   html {
-    background-color: #070709;
+    background-color: #071A1B;
     color: #f5efe0;
     font-family: 'Plus Jakarta Sans', 'Cairo', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
@@ -24,7 +24,7 @@
   }
 
   body {
-    background-color: #070709;
+    background-color: #071A1B;
     color: #f5efe0;
     overflow-x: hidden;
   }
@@ -48,8 +48,8 @@ html[dir='rtl'] .font-display {
 [data-tv-focusable="true"]:focus-visible,
 [data-tv-focused="true"] {
   outline: none;
-  box-shadow: 0 0 0 2px #d4af37, 0 0 28px rgba(212, 175, 55, 0.28);
-  border-color: rgba(212, 175, 55, 0.85) !important;
+  box-shadow: 0 0 0 2px #d4af37, 0 0 28px rgba(227, 166, 54, 0.28);
+  border-color: rgba(227, 166, 54, 0.85) !important;
   transform: translateY(-1px);
 }
 
@@ -60,16 +60,16 @@ html[dir='rtl'] .font-display {
 }
 
 ::-webkit-scrollbar-track {
-  background: #070709;
+  background: #071A1B;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(212, 175, 55, 0.25);
+  background: rgba(227, 166, 54, 0.25);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 175, 55, 0.45);
+  background: rgba(227, 166, 54, 0.45);
 }
 
 .pb-safe {
@@ -163,13 +163,13 @@ html[dir='rtl'] .font-display {
 .splash-particle { animation: splash-particle-float 4.5s ease-in-out infinite; }
 
 .splash-gold-text {
-  background: linear-gradient(110deg, #b89228 0%, #fff2bd 28%, #d4af37 52%, #fff5cf 74%, #9a7620 100%);
+  background: linear-gradient(110deg, #A65E1F 0%, #fff2bd 28%, #d4af37 52%, #fff5cf 74%, #9a7620 100%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   animation: splash-gold-shimmer 3.8s linear infinite;
-  filter: drop-shadow(0 8px 28px rgba(212, 175, 55, 0.35));
+  filter: drop-shadow(0 8px 28px rgba(227, 166, 54, 0.35));
 }
 
 .splash-sheen {
@@ -184,6 +184,142 @@ html[dir='rtl'] .font-display {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   SAFFRON COURT — HAYDI3D premium identity (2026-12)
+   Pine / teal / saffron / pomegranate / sand / copper.
+   ========================================================================== */
+:root {
+  --sc-pine: #071A1B;
+  --sc-pine-deep: #041214;
+  --sc-teal: #1F6F6B;
+  --sc-teal-bright: #2A8C86;
+  --sc-saffron: #E3A736;
+  --sc-saffron-light: #F8CB6B;
+  --sc-saffron-pale: #FFE7A8;
+  --sc-pomegranate: #B8323F;
+  --sc-copper: #B8741E;
+  --sc-sand: #F8EEDB;
+}
+
+html,
+body {
+  background-color: #071A1B !important;
+  color: #F8EEDB;
+}
+body {
+  background-image:
+    radial-gradient(60% 40% at 100% 0%, rgba(31, 111, 107, 0.24), transparent 62%),
+    radial-gradient(50% 36% at 0% 100%, rgba(184, 50, 63, 0.13), transparent 66%);
+  background-attachment: fixed;
+}
+
+.font-display {
+  font-family: 'Marcellus', 'El Messiri', 'Cormorant Garamond', Georgia, serif !important;
+}
+html[dir='rtl'] .font-display,
+html[dir='rtl'] body {
+  font-family: 'El Messiri', 'Cairo', system-ui, sans-serif;
+}
+
+/* Splash glass & grain */
+.saffron-grain {
+  opacity: 0.4;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+}
+.saffron-glass {
+  background: linear-gradient(150deg, rgba(18, 53, 54, 0.82), rgba(4, 18, 20, 0.88));
+  border: 1px solid rgba(227, 166, 54, 0.55);
+  box-shadow:
+    0 0 0 6px rgba(4, 18, 20, 0.55),
+    0 0 0 7px rgba(42, 140, 134, 0.55),
+    0 26px 60px -22px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(14px);
+}
+.splash-gold-text {
+  background-image: linear-gradient(110deg, #A65E1F 12%, #FFE7A8 28%, #E3A736 52%, #FFF3DC 74%, #B8741E 92%) !important;
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 28px rgba(227, 166, 54, 0.32));
+}
+
+/* Global surfaces, glass bars & readable focus */
+header.sticky,
+nav.fixed.bottom-0 {
+  background-color: rgba(7, 26, 27, 0.9) !important;
+  border-color: rgba(227, 166, 54, 0.22) !important;
+  box-shadow: 0 10px 34px -20px rgba(0, 0, 0, 0.85);
+}
+main section,
+main article {
+  scroll-margin-top: 80px;
+}
+[data-tv-focusable='true'] {
+  border-radius: 12px;
+  min-height: 44px;
+}
+[data-tv-focusable='true']:focus-visible,
+[data-tv-focused='true'] {
+  outline: 2px solid #FFE7A8 !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(227, 166, 54, 0.3), 0 0 30px rgba(42, 140, 134, 0.4) !important;
+  border-color: #F8CB6B !important;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #FFE7A8;
+  outline-offset: 2px;
+}
+
+/* Buttons & inputs re-tinted */
+.bg-\[\#E3A736\] {
+  background-image: linear-gradient(100deg, #E3A736 0%, #F8CB6B 55%, #FFE7A8 100%);
+  color: #071A1B !important;
+  box-shadow: 0 14px 30px -14px rgba(227, 166, 54, 0.7);
+}
+input,
+textarea,
+select {
+  background-color: rgba(4, 18, 20, 0.72) !important;
+  border-color: rgba(227, 166, 54, 0.32) !important;
+  color: #F8EEDB !important;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #F8CB6B !important;
+  outline: 2px solid #E3A736 !important;
+  outline-offset: 1px;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #071A1B;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #E3A736, #2A8C86);
+  border-radius: 9999px;
+  border: 2px solid #071A1B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

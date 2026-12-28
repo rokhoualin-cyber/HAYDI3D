@@ -1,8 +1,8 @@
 import {Channel, EpgProgram, MovieItem, OfficialServiceLink, SeriesItem, UserProfile} from '../types/iptv';
 
-export const HERO_BACKDROP_URL = '/src/assets/images/hero_cinema_backdrop_1795869700079.jpg';
-export const APP_COVER_URL = '/src/assets/images/app_cover_modern.jpg';
-export const BRAND_EMBLEM_URL = '/src/assets/images/app_gold_emblem_1795869700090.jpg';
+export const HERO_BACKDROP_URL = '/redesign/cover.webp';
+export const APP_COVER_URL = '/redesign/cover.webp';
+export const BRAND_EMBLEM_URL = '/redesign/logo.webp';
 
 function buildDailySchedule(prefix: string, category: string, slots: [string, string][]): EpgProgram[] {
   const out: EpgProgram[] = [];
@@ -495,7 +495,7 @@ export const OFFICIAL_STREAMING_SERVICES: OfficialServiceLink[] = [
     category: 'Cinema',
     webUrl: 'https://tv.apple.com',
     androidPackage: 'com.apple.atve.androidtv.appletv',
-    accentHex: '#D6CFC2',
+    accentHex: '#E3D8C2',
   },
   {
     id: 'spotify',

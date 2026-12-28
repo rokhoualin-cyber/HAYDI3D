@@ -277,20 +277,20 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
     <div className="space-y-8 pb-24 md:pb-16">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#D4AF37]">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#E3A736]">
             <Tv className="w-4 h-4" />
             <span>HAYDI3D LIVE</span>
           </div>
-          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F5EFE0]">
+          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F8EEDB]">
             {isAr ? 'البث التلفزيوني المباشر' : 'Live Television'}
           </h1>
-          <p className="text-sm text-[#9B9588]">
+          <p className="text-sm text-[#A99C82]">
             {isAr
               ? `${activePool.length} قناة متاحة · دعم M3U/M3U8/HLS وفحص حالة البث وتحديث القوائم تلقائياً`
               : `${activePool.length} channels available · M3U/M3U8/HLS, live stream probe & instant directory refresh`}
           </p>
 
-          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#111116] border border-white/10 pt-1">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0E2C2D] border border-white/10 pt-1">
             <button
               type="button"
               data-tv-focusable="true"
@@ -300,8 +300,8 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
               }}
               className={`px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
                 viewMode === 'library'
-                  ? 'bg-[#D4AF37] text-[#070709] font-semibold'
-                  : 'text-[#A39C8E] hover:text-[#F5EFE0]'
+                  ? 'bg-[#E3A736] text-[#071A1B] font-semibold'
+                  : 'text-[#B7A98B] hover:text-[#F8EEDB]'
               }`}
             >
               {isAr ? `قنواتي واشتراكاتي (${channels.length})` : `My Library (${channels.length})`}
@@ -318,8 +318,8 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
               }}
               className={`px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-colors ${
                 viewMode === 'free'
-                  ? 'bg-[#D4AF37] text-[#070709] font-semibold'
-                  : 'text-[#A39C8E] hover:text-[#F5EFE0]'
+                  ? 'bg-[#E3A736] text-[#071A1B] font-semibold'
+                  : 'text-[#B7A98B] hover:text-[#F8EEDB]'
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
@@ -329,7 +329,7 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
         </div>
 
         <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-[#D4AF37] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#E3A736] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={query}
@@ -338,7 +338,7 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
               isAr ? 'ابحث باسم القناة أو الدولة أو الفئة...' : 'Filter channels, region, or category...'
             }
             aria-label={isAr ? 'البحث في القنوات' : 'Filter live channels'}
-            className="w-full min-h-[44px] ps-10 pe-4 rounded-xl bg-[#111116] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0] placeholder:text-[#7B756A]"
+            className="w-full min-h-[44px] ps-10 pe-4 rounded-xl bg-[#0E2C2D] border border-white/10 focus:border-[#E3A736] focus:outline-none text-sm text-[#F8EEDB] placeholder:text-[#7B756A]"
           />
         </div>
       </div>
@@ -346,7 +346,7 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
       {/* Recently Watched Channels */}
       {recentLive.length > 0 && viewMode === 'library' && (
         <section className="space-y-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#ECD279]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#F8CB6B]">
             <Clock className="w-3.5 h-3.5" />
             <span>{isAr ? 'شوهدت مؤخراً' : 'Recently Watched'}</span>
           </div>
@@ -366,9 +366,9 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
                     posterUrl: item.posterUrl,
                   })
                 }
-                className="min-h-[42px] px-3.5 rounded-xl bg-[#111116] border border-white/10 hover:border-[#D4AF37] flex items-center gap-2 text-xs text-[#F5EFE0] whitespace-nowrap shrink-0"
+                className="min-h-[42px] px-3.5 rounded-xl bg-[#0E2C2D] border border-white/10 hover:border-[#E3A736] flex items-center gap-2 text-xs text-[#F8EEDB] whitespace-nowrap shrink-0"
               >
-                <Play className="w-3 h-3 text-[#D4AF37] fill-[#D4AF37]" />
+                <Play className="w-3 h-3 text-[#E3A736] fill-[#E3A736]" />
                 <span>{item.title}</span>
               </button>
             ))}
@@ -378,9 +378,9 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
 
       {/* Free Open-Source Country / Language / Genre Pack Selector */}
       {viewMode === 'free' && (
-        <section className="space-y-3 rounded-2xl bg-[#101016]/85 border border-[#D4AF37]/25 p-4 md:p-5">
+        <section className="space-y-3 rounded-2xl bg-[#0E2C2D]/85 border border-[#E3A736]/25 p-4 md:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs text-[#C7C0B2]">
+            <div className="text-xs text-[#D9CDB4]">
               {isAr
                 ? 'دليل القنوات المفتوحة المجانية (iptv-org) — الروابط غير المتوافقة مع المتصفح أو غير المتاحة قد لا تعمل حسب بلدك أو مصدر البث.'
                 : 'Public open-access directory (iptv-org). Availability varies by broadcaster and region.'}
@@ -389,7 +389,7 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
               type="button"
               disabled={loadingFree}
               onClick={() => loadFreePack(activePack, true)}
-              className="min-h-[36px] px-3 rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-xs font-medium text-[#ECD279] flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[36px] px-3 rounded-lg bg-[#E3A736]/15 border border-[#E3A736]/40 text-xs font-medium text-[#F8CB6B] flex items-center gap-1.5 whitespace-nowrap"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingFree ? 'animate-spin' : ''}`} />
               <span>{isAr ? 'تحديث القائمة' : 'Refresh List'}</span>
@@ -406,8 +406,8 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
                   onClick={() => loadFreePack(pack.id)}
                   className={`min-h-[36px] px-3.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                     active
-                      ? 'bg-[#D4AF37] text-[#070709] font-semibold'
-                      : 'bg-[#17171F] border border-white/10 text-[#D6CFC2] hover:border-[#D4AF37]/50'
+                      ? 'bg-[#E3A736] text-[#071A1B] font-semibold'
+                      : 'bg-[#17171F] border border-white/10 text-[#E3D8C2] hover:border-[#E3A736]/50'
                   }`}
                 >
                   {isAr ? pack.labelAr : pack.labelEn}
@@ -431,8 +431,8 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
                 onClick={() => setSelectedCategory(cat)}
                 className={`min-h-[40px] px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                   active
-                    ? 'bg-[#D4AF37] text-[#070709] font-semibold'
-                    : 'bg-[#111116] border border-white/10 text-[#C7C0B2] hover:border-[#D4AF37]/40'
+                    ? 'bg-[#E3A736] text-[#071A1B] font-semibold'
+                    : 'bg-[#0E2C2D] border border-white/10 text-[#D9CDB4] hover:border-[#E3A736]/40'
                 }`}
               >
                 {cat === 'All'
@@ -456,29 +456,29 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div
               key={i}
-              className="h-44 rounded-xl bg-[#111118]/70 border border-white/10 animate-pulse"
+              className="h-44 rounded-xl bg-[#0E2C2D]/70 border border-white/10 animate-pulse"
             />
           ))}
         </div>
       ) : viewMode === 'free' && freeError && freeChannels.length === 0 ? (
-        <div className="rounded-2xl bg-[#101015] border border-[#D4AF37]/25 p-8 text-center space-y-3">
-          <Globe className="w-8 h-8 text-[#D4AF37]/70 mx-auto" />
-          <p className="text-sm text-[#E5DEC9]">{freeError}</p>
+        <div className="rounded-2xl bg-[#0E2C2D] border border-[#E3A736]/25 p-8 text-center space-y-3">
+          <Globe className="w-8 h-8 text-[#E3A736]/70 mx-auto" />
+          <p className="text-sm text-[#EFE2C8]">{freeError}</p>
           <button
             type="button"
             onClick={() => loadFreePack(activePack, true)}
-            className="min-h-[40px] px-5 rounded-xl bg-[#D4AF37] text-[#070709] text-xs font-semibold"
+            className="min-h-[40px] px-5 rounded-xl bg-[#E3A736] text-[#071A1B] text-xs font-semibold"
           >
             {isAr ? 'إعادة المحاولة' : 'Retry'}
           </button>
         </div>
       ) : visibleChannels.length === 0 ? (
-        <div className="rounded-2xl bg-[#101015] border border-white/10 p-10 text-center space-y-2">
-          <Tv className="w-8 h-8 text-[#D4AF37]/60 mx-auto" />
-          <p className="text-base text-[#F5EFE0] font-medium">
+        <div className="rounded-2xl bg-[#0E2C2D] border border-white/10 p-10 text-center space-y-2">
+          <Tv className="w-8 h-8 text-[#E3A736]/60 mx-auto" />
+          <p className="text-base text-[#F8EEDB] font-medium">
             {isAr ? 'لا توجد قنوات مطابقة' : 'No matching channels found'}
           </p>
-          <p className="text-sm text-[#8C8577]">
+          <p className="text-sm text-[#948A72]">
             {isAr
               ? 'جرّب مسح البحث أو إضافة قائمة M3U مرخصة من قسم الاشتراكات.'
               : 'Try clearing your search filter or adding a custom authorized M3U playlist in Sources.'}
@@ -492,11 +492,11 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
             return (
               <div
                 key={ch.id}
-                className="group rounded-xl bg-[#101015] border border-white/10 hover:border-[#D4AF37]/65 p-5 flex flex-col justify-between gap-4 transition-all"
+                className="group rounded-xl bg-[#0E2C2D] border border-white/10 hover:border-[#E3A736]/65 p-5 flex flex-col justify-between gap-4 transition-all"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3.5 min-w-0">
-                    <div className="w-12 h-12 rounded-xl bg-[#17171F] border border-[#D4AF37]/25 flex items-center justify-center shrink-0 overflow-hidden">
+                    <div className="w-12 h-12 rounded-xl bg-[#17171F] border border-[#E3A736]/25 flex items-center justify-center shrink-0 overflow-hidden">
                       {ch.posterUrl ? (
                         <img
                           src={ch.posterUrl}
@@ -506,15 +506,15 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
                           className="w-full h-full object-contain p-1"
                         />
                       ) : (
-                        <span className="font-mono-tabular text-sm font-semibold text-[#D4AF37]">
+                        <span className="font-mono-tabular text-sm font-semibold text-[#E3A736]">
                           {String(ch.channelNumber).padStart(2, '0')}
                         </span>
                       )}
                     </div>
 
                     <div className="min-w-0 space-y-1">
-                      <div className="flex items-center gap-2 text-xs text-[#8C8577] flex-wrap">
-                        <span className="font-mono-tabular text-[#D4AF37]">
+                      <div className="flex items-center gap-2 text-xs text-[#948A72] flex-wrap">
+                        <span className="font-mono-tabular text-[#E3A736]">
                           CH {String(ch.channelNumber).padStart(2, '0')}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -526,7 +526,7 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
                           </>
                         )}
                       </div>
-                      <h2 className="text-base font-semibold text-[#F5EFE0] truncate">
+                      <h2 className="text-base font-semibold text-[#F8EEDB] truncate">
                         {ch.title}
                       </h2>
                     </div>
@@ -537,19 +537,19 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
                     data-tv-focusable="true"
                     onClick={() => onToggleFavorite(ch.id)}
                     aria-label={`Favorite ${ch.title}`}
-                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#8C8577] hover:text-[#D4AF37] shrink-0"
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#948A72] hover:text-[#E3A736] shrink-0"
                   >
-                    <Heart className={`w-4 h-4 ${isFav ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`} />
+                    <Heart className={`w-4 h-4 ${isFav ? 'fill-[#E3A736] text-[#E3A736]' : ''}`} />
                   </button>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 text-xs border-t border-white/5 pt-3">
                   <div className="min-w-0 space-y-0.5">
-                    <div className="text-[#E5DEC9] truncate">
-                      <span className="text-[#8C8577] me-1.5">{isAr ? 'الآن:' : 'Now:'}</span>
+                    <div className="text-[#EFE2C8] truncate">
+                      <span className="text-[#948A72] me-1.5">{isAr ? 'الآن:' : 'Now:'}</span>
                       {ch.programNow}
                     </div>
-                    <div className="text-[#8C8577] truncate">
+                    <div className="text-[#948A72] truncate">
                       <span className="me-1.5">{isAr ? 'التالي:' : 'Next:'}</span>
                       {ch.programNext}
                     </div>
@@ -562,13 +562,13 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
                     className="min-h-[32px] px-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] flex items-center gap-1 shrink-0"
                   >
                     {health === 'checking' ? (
-                      <RefreshCw className="w-3.5 h-3.5 text-[#D4AF37] animate-spin" />
+                      <RefreshCw className="w-3.5 h-3.5 text-[#E3A736] animate-spin" />
                     ) : health === 'ok' ? (
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                     ) : health === 'down' ? (
                       <XCircle className="w-3.5 h-3.5 text-rose-400" />
                     ) : (
-                      <Activity className="w-3.5 h-3.5 text-[#A39C8E]" />
+                      <Activity className="w-3.5 h-3.5 text-[#B7A98B]" />
                     )}
                     <span
                       className={
@@ -576,7 +576,7 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
                           ? 'text-emerald-400'
                           : health === 'down'
                             ? 'text-rose-400'
-                            : 'text-[#A39C8E]'
+                            : 'text-[#B7A98B]'
                       }
                     >
                       {health === 'ok'
@@ -598,7 +598,7 @@ function parseDirectM3U(text: string, packKey: string, meta: {group: string; reg
                   type="button"
                   data-tv-focusable="true"
                   onClick={() => onPlayMedia(ch)}
-                  className="w-full min-h-[44px] px-4 py-2 rounded-lg bg-[#181820] hover:bg-[#D4AF37] text-[#F5EFE0] hover:text-[#070709] text-sm font-medium flex items-center justify-center gap-2 transition-colors"
+                  className="w-full min-h-[44px] px-4 py-2 rounded-lg bg-[#123536] hover:bg-[#E3A736] text-[#F8EEDB] hover:text-[#071A1B] text-sm font-medium flex items-center justify-center gap-2 transition-colors"
                 >
                   <Play className="w-4 h-4" />
                   <span>{isAr ? 'مشاهدة مباشرة' : 'Watch Live'}</span>

@@ -36,16 +36,16 @@ export const EpgGuideView: React.FC<EpgGuideViewProps> = ({
     <div className="space-y-6 pb-24 md:pb-16">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#D4AF37]">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#E3A736]">
             <CalendarClock className="w-4 h-4" />
             <span>
               {isAr ? `الوقت الحالي: ${String(currentHour).padStart(2, '0')}:00` : `Live Schedule · ${String(currentHour).padStart(2, '0')}:00`}
             </span>
           </div>
-          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F5EFE0]">
+          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F8EEDB]">
             {isAr ? 'دليل البرامج التلفزيونية (EPG)' : 'TV Guide (EPG)'}
           </h1>
-          <p className="text-sm text-[#9B9588]">
+          <p className="text-sm text-[#A99C82]">
             {isAr
               ? 'استعرض ما يعرض الآن وما يلي على جميع القنوات واضغط مباشرة للتشغيل.'
               : 'Browse what is airing now and next across every channel, with instant tuning.'}
@@ -62,8 +62,8 @@ export const EpgGuideView: React.FC<EpgGuideViewProps> = ({
             onClick={() => setSelectedCategory(cat)}
             className={`min-h-[38px] px-4 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
               selectedCategory === cat
-                ? 'bg-[#D4AF37] text-[#070709] font-semibold'
-                : 'bg-[#111116] border border-white/10 text-[#C7C0B2] hover:border-[#D4AF37]/40'
+                ? 'bg-[#E3A736] text-[#071A1B] font-semibold'
+                : 'bg-[#0E2C2D] border border-white/10 text-[#D9CDB4] hover:border-[#E3A736]/40'
             }`}
           >
             {cat}
@@ -72,11 +72,11 @@ export const EpgGuideView: React.FC<EpgGuideViewProps> = ({
       </div>
 
       {/* EPG Timeline Table */}
-      <div className="rounded-2xl bg-[#101015] border border-white/10 overflow-x-auto">
+      <div className="rounded-2xl bg-[#0E2C2D] border border-white/10 overflow-x-auto">
         <div className="min-w-[820px]">
           {/* Time Header */}
           <div className="grid grid-cols-[220px_repeat(6,1fr)] border-b border-white/10 bg-[#0C0C11]">
-            <div className="px-4 py-3 text-xs font-semibold text-[#D4AF37] flex items-center gap-2">
+            <div className="px-4 py-3 text-xs font-semibold text-[#E3A736] flex items-center gap-2">
               <Tv className="w-3.5 h-3.5" />
               <span>{isAr ? 'القناة' : 'Channel'}</span>
             </div>
@@ -86,7 +86,7 @@ export const EpgGuideView: React.FC<EpgGuideViewProps> = ({
                 <div
                   key={h}
                   className={`px-3 py-3 text-xs font-mono-tabular border-s border-white/5 ${
-                    isNow ? 'text-[#ECD279] bg-[#D4AF37]/10 font-semibold' : 'text-[#8C8577]'
+                    isNow ? 'text-[#F8CB6B] bg-[#E3A736]/10 font-semibold' : 'text-[#948A72]'
                   }`}
                 >
                   {String(h).padStart(2, '0')}:00 {isNow ? (isAr ? '· الآن' : '· NOW') : ''}
@@ -134,14 +134,14 @@ export const EpgGuideView: React.FC<EpgGuideViewProps> = ({
                     onClick={() => onPlayMedia(ch)}
                     className="px-4 py-4 text-start flex items-center gap-3 border-e border-white/10 group"
                   >
-                    <span className="font-mono-tabular text-xs font-semibold text-[#D4AF37] w-7 shrink-0">
+                    <span className="font-mono-tabular text-xs font-semibold text-[#E3A736] w-7 shrink-0">
                       {String(ch.channelNumber).padStart(2, '0')}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm font-medium text-[#F5EFE0] truncate group-hover:text-[#ECD279]">
+                      <div className="text-sm font-medium text-[#F8EEDB] truncate group-hover:text-[#F8CB6B]">
                         {ch.title}
                       </div>
-                      <div className="text-[11px] text-[#8C8577] truncate">
+                      <div className="text-[11px] text-[#948A72] truncate">
                         {ch.resolution || 'HD'}
                       </div>
                     </div>
@@ -165,17 +165,17 @@ export const EpgGuideView: React.FC<EpgGuideViewProps> = ({
                           style={{flexGrow: span, flexBasis: 0}}
                           className={`rounded-xl px-3.5 py-2.5 text-start border transition-all flex flex-col justify-between min-w-0 ${
                             isLiveSlot
-                              ? 'bg-[#D4AF37]/15 border-[#D4AF37]/55 hover:border-[#ECD279]'
-                              : 'bg-[#15151D] border-white/5 hover:border-[#D4AF37]/40'
+                              ? 'bg-[#E3A736]/15 border-[#E3A736]/55 hover:border-[#F8CB6B]'
+                              : 'bg-[#15151D] border-white/5 hover:border-[#E3A736]/40'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-[#F5EFE0] truncate">
+                            <span className="text-xs font-semibold text-[#F8EEDB] truncate">
                               {slot.title}
                             </span>
-                            {isLiveSlot && <Play className="w-3 h-3 text-[#ECD279] shrink-0 fill-[#ECD279]" />}
+                            {isLiveSlot && <Play className="w-3 h-3 text-[#F8CB6B] shrink-0 fill-[#F8CB6B]" />}
                           </div>
-                          <div className="text-[11px] text-[#9B9588] truncate">
+                          <div className="text-[11px] text-[#A99C82] truncate">
                             {String(Math.floor(slot.startHour)).padStart(2, '0')}:00
                             {' — '}
                             {String(Math.min(24, Math.ceil(slot.startHour + slot.durationHours))).padStart(2, '0')}:00

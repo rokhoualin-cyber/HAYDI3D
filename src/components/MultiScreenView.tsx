@@ -68,7 +68,7 @@ const MultiScreenTile: React.FC<TilePlayerProps> = ({
   return (
     <div
       className={`relative aspect-video rounded-2xl overflow-hidden bg-[#0A0A0E] border transition-all ${
-        isAudioActive ? 'border-[#D4AF37]' : 'border-white/15'
+        isAudioActive ? 'border-[#E3A736]' : 'border-white/15'
       }`}
     >
       {channel ? (
@@ -81,13 +81,13 @@ const MultiScreenTile: React.FC<TilePlayerProps> = ({
           className="w-full h-full object-cover bg-black"
         />
       ) : (
-        <div className="w-full h-full flex items-center justify-center text-xs text-[#8C8577]">
+        <div className="w-full h-full flex items-center justify-center text-xs text-[#948A72]">
           {isAr ? 'اختر قناة' : 'Select a channel'}
         </div>
       )}
 
       {error && (
-        <div className="absolute inset-0 bg-black/80 flex items-center justify-center p-4 text-center text-xs text-[#D6CFC2]">
+        <div className="absolute inset-0 bg-black/80 flex items-center justify-center p-4 text-center text-xs text-[#E3D8C2]">
           {isAr ? 'تعذر عرض البث المباشر هنا. جرب قناة أخرى.' : 'Stream unavailable in split view. Try another channel.'}
         </div>
       )}
@@ -98,7 +98,7 @@ const MultiScreenTile: React.FC<TilePlayerProps> = ({
           value={channel?.id || ''}
           onChange={(e) => onPickChannel(e.target.value)}
           aria-label="Choose tile channel"
-          className="max-w-[68%] px-2.5 py-1.5 rounded-lg bg-[#111116]/90 border border-[#D4AF37]/30 text-xs text-[#F5EFE0] truncate"
+          className="max-w-[68%] px-2.5 py-1.5 rounded-lg bg-[#0E2C2D]/90 border border-[#E3A736]/30 text-xs text-[#F8EEDB] truncate"
         >
           {channels.map((ch) => (
             <option key={ch.id} value={ch.id}>
@@ -114,8 +114,8 @@ const MultiScreenTile: React.FC<TilePlayerProps> = ({
             aria-label="Focus Audio"
             className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-colors ${
               isAudioActive
-                ? 'bg-[#D4AF37] border-[#D4AF37] text-[#070709]'
-                : 'bg-[#111116]/85 border-white/15 text-[#F5EFE0]'
+                ? 'bg-[#E3A736] border-[#E3A736] text-[#071A1B]'
+                : 'bg-[#0E2C2D]/85 border-white/15 text-[#F8EEDB]'
             }`}
           >
             {isAudioActive ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
@@ -126,7 +126,7 @@ const MultiScreenTile: React.FC<TilePlayerProps> = ({
               type="button"
               onClick={onExpand}
               aria-label="Expand Fullscreen"
-              className="w-8 h-8 rounded-lg bg-[#111116]/85 border border-white/15 text-[#F5EFE0] hover:border-[#D4AF37] flex items-center justify-center"
+              className="w-8 h-8 rounded-lg bg-[#0E2C2D]/85 border border-white/15 text-[#F8EEDB] hover:border-[#E3A736] flex items-center justify-center"
             >
               <Maximize2 className="w-3.5 h-3.5" />
             </button>
@@ -155,27 +155,27 @@ export const MultiScreenView: React.FC<MultiScreenViewProps> = ({
     <div className="space-y-6 pb-24 md:pb-16">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#D4AF37]">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#E3A736]">
             <LayoutGrid className="w-4 h-4" />
             <span>{isAr ? 'مشاهدة متزامنة' : 'Synchronized Mosaic'}</span>
           </div>
-          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F5EFE0]">
+          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F8EEDB]">
             {isAr ? 'شاشات متعددة (Multi-Screen)' : 'Multi-Screen'}
           </h1>
-          <p className="text-sm text-[#9B9588]">
+          <p className="text-sm text-[#A99C82]">
             {isAr
               ? 'شاهد قناتين أو 4 قنوات مباشرة في وقت واحد وتحكم في الصوت لكل شاشة.'
               : 'Watch 2 or 4 live streams simultaneously with independent audio focus.'}
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#111116] border border-white/10 self-start">
+        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0E2C2D] border border-white/10 self-start">
           <button
             type="button"
             data-tv-focusable="true"
             onClick={() => setLayout(2)}
             className={`px-4 py-2 rounded-lg text-xs font-medium ${
-              layout === 2 ? 'bg-[#D4AF37] text-[#070709] font-semibold' : 'text-[#A39C8E]'
+              layout === 2 ? 'bg-[#E3A736] text-[#071A1B] font-semibold' : 'text-[#B7A98B]'
             }`}
           >
             {isAr ? 'شاشتان (2)' : '2 Screens'}
@@ -185,7 +185,7 @@ export const MultiScreenView: React.FC<MultiScreenViewProps> = ({
             data-tv-focusable="true"
             onClick={() => setLayout(4)}
             className={`px-4 py-2 rounded-lg text-xs font-medium ${
-              layout === 4 ? 'bg-[#D4AF37] text-[#070709] font-semibold' : 'text-[#A39C8E]'
+              layout === 4 ? 'bg-[#E3A736] text-[#071A1B] font-semibold' : 'text-[#B7A98B]'
             }`}
           >
             {isAr ? '4 شاشات (2×2)' : '4 Screens (2×2)'}

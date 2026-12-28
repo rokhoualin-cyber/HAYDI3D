@@ -16,7 +16,7 @@ export interface Background3DItem {
 }
 
 const IMAGE_POOL = {
-  appCover: '/src/assets/images/app_cover_modern.jpg',
+  appCover: '/redesign/cover.webp',
   goldWaves: '/src/assets/images/bg_gold_3d_waves.jpg',
   heroCinema: '/src/assets/images/hero_cinema_backdrop_1795869700079.jpg',
   kids3d: '/src/assets/images/bg_kids_3d.jpg',
@@ -39,15 +39,15 @@ const BASE_SCENES: {
   orbA: string;
   orbB: string;
 }[] = [
-  { imageUrl: IMAGE_POOL.appCover, nameAr: 'غلاف haydi 3d الذهبي', nameEn: 'haydi 3d Gold Cover', hueBase: 0, orbA: 'rgba(236,210,121,0.30)', orbB: 'rgba(143,107,30,0.22)' },
-  { imageUrl: IMAGE_POOL.goldWaves, nameAr: 'أمواج الذهب الملكية', nameEn: 'Imperial Gold Waves', hueBase: 0, orbA: 'rgba(212,175,55,0.28)', orbB: 'rgba(140,95,20,0.20)' },
-  { imageUrl: IMAGE_POOL.heroCinema, nameAr: 'قاعة السينما الخاصة', nameEn: 'Private Cinema Hall', hueBase: 0, orbA: 'rgba(236,210,121,0.24)', orbB: 'rgba(80,55,130,0.20)' },
-  { imageUrl: IMAGE_POOL.nebula3d, nameAr: 'سديم المجرة الذهبي', nameEn: 'Golden Cosmic Nebula', hueBase: 0, orbA: 'rgba(100,120,255,0.25)', orbB: 'rgba(212,175,55,0.22)' },
-  { imageUrl: IMAGE_POOL.doc3d, nameAr: 'الشفق القطبي من المدار', nameEn: 'Orbital Aurora Horizon', hueBase: 0, orbA: 'rgba(34,211,238,0.22)', orbB: 'rgba(212,175,55,0.20)' },
-  { imageUrl: IMAGE_POOL.ocean3d, nameAr: 'أعماق المحيط المضيء', nameEn: 'Bioluminescent Abyss', hueBase: 0, orbA: 'rgba(14,165,233,0.25)', orbB: 'rgba(236,210,121,0.18)' },
-  { imageUrl: IMAGE_POOL.sports3d, nameAr: 'ملعب الأضواء الليلية', nameEn: 'Floodlit Night Arena', hueBase: 0, orbA: 'rgba(16,185,129,0.25)', orbB: 'rgba(236,210,121,0.20)' },
+  { imageUrl: IMAGE_POOL.appCover, nameAr: 'صحن الزعفران — فناء هايدي 3D', nameEn: 'Saffron Court — HAYDI3D Courtyard', hueBase: 0, orbA: 'rgba(248,203,107,0.30)', orbB: 'rgba(42,140,134,0.26)' },
+  { imageUrl: IMAGE_POOL.goldWaves, nameAr: 'أمواج الذهب الملكية', nameEn: 'Imperial Gold Waves', hueBase: 0, orbA: 'rgba(227,166,54,0.28)', orbB: 'rgba(140,95,20,0.20)' },
+  { imageUrl: IMAGE_POOL.heroCinema, nameAr: 'قاعة السينما الخاصة', nameEn: 'Private Cinema Hall', hueBase: 0, orbA: 'rgba(248,203,107,0.24)', orbB: 'rgba(80,55,130,0.20)' },
+  { imageUrl: IMAGE_POOL.nebula3d, nameAr: 'سديم المجرة الذهبي', nameEn: 'Golden Cosmic Nebula', hueBase: 0, orbA: 'rgba(100,120,255,0.25)', orbB: 'rgba(227,166,54,0.22)' },
+  { imageUrl: IMAGE_POOL.doc3d, nameAr: 'الشفق القطبي من المدار', nameEn: 'Orbital Aurora Horizon', hueBase: 0, orbA: 'rgba(34,211,238,0.22)', orbB: 'rgba(227,166,54,0.20)' },
+  { imageUrl: IMAGE_POOL.ocean3d, nameAr: 'أعماق المحيط المضيء', nameEn: 'Bioluminescent Abyss', hueBase: 0, orbA: 'rgba(14,165,233,0.25)', orbB: 'rgba(248,203,107,0.18)' },
+  { imageUrl: IMAGE_POOL.sports3d, nameAr: 'ملعب الأضواء الليلية', nameEn: 'Floodlit Night Arena', hueBase: 0, orbA: 'rgba(16,185,129,0.25)', orbB: 'rgba(248,203,107,0.20)' },
   { imageUrl: IMAGE_POOL.kids3d, nameAr: 'جزيرة الأحلام السحرية', nameEn: 'Floating Dream Island', hueBase: 0, orbA: 'rgba(251,191,36,0.26)', orbB: 'rgba(139,92,246,0.24)' },
-  { imageUrl: IMAGE_POOL.sintel, nameAr: 'قمم الأساطير الجليدية', nameEn: 'Frozen Legend Peaks', hueBase: 0, orbA: 'rgba(244,114,182,0.20)', orbB: 'rgba(212,175,55,0.20)' },
+  { imageUrl: IMAGE_POOL.sintel, nameAr: 'قمم الأساطير الجليدية', nameEn: 'Frozen Legend Peaks', hueBase: 0, orbA: 'rgba(244,114,182,0.20)', orbB: 'rgba(227,166,54,0.20)' },
   { imageUrl: IMAGE_POOL.tears, nameAr: 'أفق المستقبل السايبراني', nameEn: 'Neo-Future Skyline', hueBase: 0, orbA: 'rgba(56,189,248,0.22)', orbB: 'rgba(245,158,11,0.20)' },
   { imageUrl: IMAGE_POOL.cosmos, nameAr: 'جزيرة العوالم الموازية', nameEn: 'Parallel Horizon Isle', hueBase: 0, orbA: 'rgba(45,212,191,0.22)', orbB: 'rgba(168,85,247,0.20)' },
 ];

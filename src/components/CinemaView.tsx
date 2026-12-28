@@ -134,14 +134,14 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
     <div className="space-y-8 pb-24 md:pb-16">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#D4AF37]">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#E3A736]">
             <Film className="w-4 h-4" />
             <span>HAYDI3D CINEMA</span>
           </div>
-          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F5EFE0]">
+          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F8EEDB]">
             {isAr ? 'الأفلام والمسلسلات' : 'Movies & Series'}
           </h1>
-          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#111116] border border-white/10">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0E2C2D] border border-white/10">
             <button
               type="button"
               data-tv-focusable="true"
@@ -151,8 +151,8 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
               }}
               className={`px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
                 section === 'movies'
-                  ? 'bg-[#D4AF37] text-[#070709] font-semibold'
-                  : 'text-[#A39C8E] hover:text-[#F5EFE0]'
+                  ? 'bg-[#E3A736] text-[#071A1B] font-semibold'
+                  : 'text-[#B7A98B] hover:text-[#F8EEDB]'
               }`}
             >
               {isAr ? `الأفلام (${movies.length})` : `Movies (${movies.length})`}
@@ -166,8 +166,8 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
               }}
               className={`px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
                 section === 'series'
-                  ? 'bg-[#D4AF37] text-[#070709] font-semibold'
-                  : 'text-[#A39C8E] hover:text-[#F5EFE0]'
+                  ? 'bg-[#E3A736] text-[#071A1B] font-semibold'
+                  : 'text-[#B7A98B] hover:text-[#F8EEDB]'
               }`}
             >
               {isAr ? `المسلسلات (${series.length})` : `Series (${series.length})`}
@@ -176,7 +176,7 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
         </div>
 
         <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-[#D4AF37] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#E3A736] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={query}
@@ -187,7 +187,7 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
                 : `Search ${section}...`
             }
             aria-label="Search movies and series"
-            className="w-full min-h-[44px] ps-10 pe-4 rounded-xl bg-[#111116] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0] placeholder:text-[#7B756A]"
+            className="w-full min-h-[44px] ps-10 pe-4 rounded-xl bg-[#0E2C2D] border border-white/10 focus:border-[#E3A736] focus:outline-none text-sm text-[#F8EEDB] placeholder:text-[#7B756A]"
           />
         </div>
       </div>
@@ -204,8 +204,8 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
               onClick={() => setSelectedGenre(genre.id)}
               className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                 active
-                  ? 'bg-[#D4AF37]/20 border border-[#D4AF37] text-[#ECD279]'
-                  : 'bg-[#111116] border border-white/10 text-[#C7C0B2] hover:border-[#D4AF37]/40'
+                  ? 'bg-[#E3A736]/20 border border-[#E3A736] text-[#F8CB6B]'
+                  : 'bg-[#0E2C2D] border border-white/10 text-[#D9CDB4] hover:border-[#E3A736]/40'
               }`}
             >
               {isAr ? genre.labelAr : genre.labelEn}
@@ -223,8 +223,8 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
               onClick={() => setSelectedGenre(key)}
               className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                 active
-                  ? 'bg-[#D4AF37] text-[#070709] font-semibold'
-                  : 'bg-[#16161F] border border-white/10 text-[#D6CFC2] hover:border-[#D4AF37]/50'
+                  ? 'bg-[#E3A736] text-[#071A1B] font-semibold'
+                  : 'bg-[#16161F] border border-white/10 text-[#E3D8C2] hover:border-[#E3A736]/50'
               }`}
             >
               {cat}
@@ -236,9 +236,9 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
       {/* Movies Grid */}
       {section === 'movies' &&
         (filteredMovies.length === 0 ? (
-          <div className="rounded-2xl bg-[#101015] border border-white/10 p-10 text-center space-y-2">
-            <Film className="w-8 h-8 text-[#D4AF37]/60 mx-auto" />
-            <p className="text-sm text-[#E5DEC9]">
+          <div className="rounded-2xl bg-[#0E2C2D] border border-white/10 p-10 text-center space-y-2">
+            <Film className="w-8 h-8 text-[#E3A736]/60 mx-auto" />
+            <p className="text-sm text-[#EFE2C8]">
               {isAr
                 ? 'لا توجد أفلام متاحة حالياً ضمن هذا التصنيف — أضف قائمة اشتراكك المرخصة أو غيّر التصنيف.'
                 : 'No movies match this genre yet — add your authorized playlist or pick another filter.'}
@@ -251,7 +251,7 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
               return (
                 <div
                   key={movie.id}
-                  className="group rounded-2xl bg-[#101015] border border-white/10 hover:border-[#D4AF37]/60 overflow-hidden flex flex-col transition-all"
+                  className="group rounded-2xl bg-[#0E2C2D] border border-white/10 hover:border-[#E3A736]/60 overflow-hidden flex flex-col transition-all"
                 >
                   <div className="relative aspect-[16/10] bg-[#14141C] overflow-hidden">
                     {movie.posterUrl ? (
@@ -263,14 +263,14 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
                       />
                     ) : (
                       <div className="w-full h-full p-6 flex flex-col justify-between bg-gradient-to-br from-[#1B1B24] via-[#111117] to-[#08080B]">
-                        <Film className="w-7 h-7 text-[#D4AF37]" />
-                        <div className="font-display text-2xl font-semibold text-[#F5EFE0]">
+                        <Film className="w-7 h-7 text-[#E3A736]" />
+                        <div className="font-display text-2xl font-semibold text-[#F8EEDB]">
                           {movie.title}
                         </div>
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#101015] via-black/25 to-transparent" />
-                    <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs text-[#ECD279]">
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0E2C2D] via-black/25 to-transparent" />
+                    <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs text-[#F8CB6B]">
                       <span>
                         {movie.year} · {movie.duration} · {movie.resolution || 'HD'}
                       </span>
@@ -280,22 +280,22 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
                   <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                     <div className="space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
-                        <h2 className="font-display text-2xl font-semibold text-[#F5EFE0]">
+                        <h2 className="font-display text-2xl font-semibold text-[#F8EEDB]">
                           {movie.title}
                         </h2>
                         <button
                           type="button"
                           onClick={() => onToggleFavorite(movie.id)}
                           aria-label={`Favorite ${movie.title}`}
-                          className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#8C8577] hover:text-[#D4AF37]"
+                          className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#948A72] hover:text-[#E3A736]"
                         >
-                          <Heart className={`w-4 h-4 ${fav ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`} />
+                          <Heart className={`w-4 h-4 ${fav ? 'fill-[#E3A736] text-[#E3A736]' : ''}`} />
                         </button>
                       </div>
-                      <div className="text-xs text-[#9B9588]">
+                      <div className="text-xs text-[#A99C82]">
                         {movie.category} · {movie.director}
                       </div>
-                      <p className="text-xs text-[#B5AEA0] leading-relaxed line-clamp-2 pt-1">
+                      <p className="text-xs text-[#C9BCA2] leading-relaxed line-clamp-2 pt-1">
                         {movie.description}
                       </p>
                     </div>
@@ -304,9 +304,9 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
                       type="button"
                       data-tv-focusable="true"
                       onClick={() => onPlayMedia(movie)}
-                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#ECD279] text-[#070709] text-sm font-semibold flex items-center justify-center gap-2 hover:brightness-105 transition-all"
+                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#E3A736] to-[#F8CB6B] text-[#071A1B] text-sm font-semibold flex items-center justify-center gap-2 hover:brightness-105 transition-all"
                     >
-                      <Play className="w-4 h-4 fill-[#070709]" />
+                      <Play className="w-4 h-4 fill-[#071A1B]" />
                       <span>{isAr ? 'تشغيل الفيلم' : 'Play Feature'}</span>
                     </button>
                   </div>
@@ -319,9 +319,9 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
       {/* Series Grid */}
       {section === 'series' &&
         (filteredSeries.length === 0 ? (
-          <div className="rounded-2xl bg-[#101015] border border-white/10 p-10 text-center space-y-2">
-            <Layers className="w-8 h-8 text-[#D4AF37]/60 mx-auto" />
-            <p className="text-sm text-[#E5DEC9]">
+          <div className="rounded-2xl bg-[#0E2C2D] border border-white/10 p-10 text-center space-y-2">
+            <Layers className="w-8 h-8 text-[#E3A736]/60 mx-auto" />
+            <p className="text-sm text-[#EFE2C8]">
               {isAr
                 ? 'لا توجد مسلسلات مطابقة حالياً ضمن هذا التصنيف.'
                 : 'No series match this filter yet.'}
@@ -335,7 +335,7 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
               return (
                 <div
                   key={item.id}
-                  className="group rounded-2xl bg-[#101015] border border-white/10 hover:border-[#D4AF37]/60 overflow-hidden flex flex-col sm:flex-row transition-all"
+                  className="group rounded-2xl bg-[#0E2C2D] border border-white/10 hover:border-[#E3A736]/60 overflow-hidden flex flex-col sm:flex-row transition-all"
                 >
                   <div className="sm:w-48 aspect-[3/4] sm:aspect-auto bg-[#14141C] shrink-0 overflow-hidden">
                     {item.posterUrl ? (
@@ -347,8 +347,8 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
                       />
                     ) : (
                       <div className="w-full h-full p-5 flex flex-col justify-between bg-gradient-to-br from-[#1B1B24] to-[#08080B]">
-                        <Layers className="w-6 h-6 text-[#D4AF37]" />
-                        <span className="font-display text-xl text-[#F5EFE0]">{item.title}</span>
+                        <Layers className="w-6 h-6 text-[#E3A736]" />
+                        <span className="font-display text-xl text-[#F8EEDB]">{item.title}</span>
                       </div>
                     )}
                   </div>
@@ -356,24 +356,24 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
                   <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                     <div className="space-y-2">
                       <div className="flex items-start justify-between gap-2">
-                        <h2 className="font-display text-2xl font-semibold text-[#F5EFE0]">
+                        <h2 className="font-display text-2xl font-semibold text-[#F8EEDB]">
                           {item.title}
                         </h2>
                         <button
                           type="button"
                           onClick={() => onToggleFavorite(item.id)}
                           aria-label={`Favorite ${item.title}`}
-                          className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#8C8577] hover:text-[#D4AF37]"
+                          className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#948A72] hover:text-[#E3A736]"
                         >
-                          <Heart className={`w-4 h-4 ${fav ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`} />
+                          <Heart className={`w-4 h-4 ${fav ? 'fill-[#E3A736] text-[#E3A736]' : ''}`} />
                         </button>
                       </div>
-                      <div className="text-xs text-[#D4AF37]">
+                      <div className="text-xs text-[#E3A736]">
                         {item.year} · {seasonsCount}{' '}
                         {isAr ? (seasonsCount === 1 ? 'موسم' : 'مواسم') : seasonsCount === 1 ? 'Season' : 'Seasons'}{' '}
                         · {item.episodes.length} {isAr ? 'حلقات' : 'Episodes'} · {item.resolution}
                       </div>
-                      <p className="text-xs text-[#B5AEA0] leading-relaxed">
+                      <p className="text-xs text-[#C9BCA2] leading-relaxed">
                         {item.description}
                       </p>
                     </div>
@@ -382,7 +382,7 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
                       type="button"
                       data-tv-focusable="true"
                       onClick={() => openSeriesDetail(item)}
-                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#181820] hover:bg-[#D4AF37] text-[#F5EFE0] hover:text-[#070709] border border-[#D4AF37]/30 text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#123536] hover:bg-[#E3A736] text-[#F8EEDB] hover:text-[#071A1B] border border-[#E3A736]/30 text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
                     >
                       <Layers className="w-4 h-4" />
                       <span>{isAr ? 'استعراض الحلقات' : 'Browse Episodes'}</span>
@@ -397,13 +397,13 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
       {/* Series Episodes Modal */}
       {activeSeries && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl max-h-[85vh] rounded-2xl bg-[#101015] border border-[#D4AF37]/35 flex flex-col overflow-hidden">
+          <div className="w-full max-w-2xl max-h-[85vh] rounded-2xl bg-[#0E2C2D] border border-[#E3A736]/35 flex flex-col overflow-hidden">
             <div className="p-6 border-b border-white/10 flex items-start justify-between gap-4">
               <div>
-                <div className="text-xs text-[#D4AF37]">
+                <div className="text-xs text-[#E3A736]">
                   {activeSeries.category} · {activeSeries.creator} · {activeSeries.licenseNote}
                 </div>
-                <h2 className="font-display text-3xl font-semibold text-[#F5EFE0] mt-1">
+                <h2 className="font-display text-3xl font-semibold text-[#F8EEDB] mt-1">
                   {activeSeries.title}
                 </h2>
               </div>
@@ -411,7 +411,7 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
                 type="button"
                 data-tv-focusable="true"
                 onClick={() => setActiveSeries(null)}
-                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-[#181820] text-[#C7C0B2] hover:text-white"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-[#123536] text-[#D9CDB4] hover:text-white"
                 aria-label="Close Series Details"
               >
                 <X className="w-4 h-4" />
@@ -426,8 +426,8 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
                   onClick={() => setSelectedSeason(s)}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-medium ${
                     selectedSeason === s
-                      ? 'bg-[#D4AF37] text-[#070709] font-semibold'
-                      : 'bg-[#181820] text-[#A39C8E] hover:text-white'
+                      ? 'bg-[#E3A736] text-[#071A1B] font-semibold'
+                      : 'bg-[#123536] text-[#B7A98B] hover:text-white'
                   }`}
                 >
                   {isAr ? `الموسم ${s}` : `Season ${s}`}
@@ -444,12 +444,12 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
                     className="rounded-xl bg-[#16161E] border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="space-y-1">
-                      <div className="text-xs text-[#D4AF37] font-mono-tabular">
+                      <div className="text-xs text-[#E3A736] font-mono-tabular">
                         S{String(ep.season).padStart(2, '0')}E
                         {String(ep.episodeNumber).padStart(2, '0')} · {ep.duration}
                       </div>
-                      <h3 className="text-sm font-semibold text-[#F5EFE0]">{ep.title}</h3>
-                      <p className="text-xs text-[#9B9588]">{ep.description}</p>
+                      <h3 className="text-sm font-semibold text-[#F8EEDB]">{ep.title}</h3>
+                      <p className="text-xs text-[#A99C82]">{ep.description}</p>
                     </div>
 
                     <button
@@ -469,9 +469,9 @@ export const CinemaView: React.FC<CinemaViewProps> = ({
                           description: ep.description,
                         });
                       }}
-                      className="min-h-[42px] px-4 py-2 rounded-lg bg-[#D4AF37] text-[#070709] text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap shrink-0 hover:bg-[#ECD279]"
+                      className="min-h-[42px] px-4 py-2 rounded-lg bg-[#E3A736] text-[#071A1B] text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap shrink-0 hover:bg-[#F8CB6B]"
                     >
-                      <Play className="w-3.5 h-3.5 fill-[#070709]" />
+                      <Play className="w-3.5 h-3.5 fill-[#071A1B]" />
                       <span>{isAr ? 'تشغيل الحلقة' : 'Play Episode'}</span>
                     </button>
                   </div>

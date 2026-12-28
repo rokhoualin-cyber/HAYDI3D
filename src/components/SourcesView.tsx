@@ -793,10 +793,10 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     <div className="space-y-8 pb-24 md:pb-16">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div className="space-y-1.5">
-          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F5EFE0]">
+          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F8EEDB]">
             {isAr ? 'إدارة الاشتراكات والمصادر' : 'Subscriptions & Sources'}
           </h1>
-          <p className="text-sm text-[#9B9588]">
+          <p className="text-sm text-[#A99C82]">
             {isAr
               ? 'إدارة اشتراكات M3U و Xtream Codes و Stalker Portal مع فحص الصلاحية والاتصال والتصنيف الذكي التلقائي.'
               : 'Manage M3U, Xtream Codes, and Stalker Portal subscriptions with expiry tracking, health probes, and automatic AI sorting.'}
@@ -807,7 +807,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           type="button"
           data-tv-focusable="true"
           onClick={downloadSamplePlaylist}
-          className="min-h-[42px] px-4 py-2 rounded-xl bg-[#111116] border border-[#D4AF37]/30 hover:border-[#D4AF37] text-xs font-medium text-[#ECD279] flex items-center gap-2 whitespace-nowrap shrink-0"
+          className="min-h-[42px] px-4 py-2 rounded-xl bg-[#0E2C2D] border border-[#E3A736]/30 hover:border-[#E3A736] text-xs font-medium text-[#F8CB6B] flex items-center gap-2 whitespace-nowrap shrink-0"
         >
           <Download className="w-4 h-4" />
           <span>{isAr ? 'تحميل ملف M3U تجريبي قانوني' : 'Download Sample M3U'}</span>
@@ -827,10 +827,10 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
         ].map((stat) => (
           <div
             key={stat.label}
-            className="rounded-xl bg-[#101015] border border-white/10 p-4 space-y-1"
+            className="rounded-xl bg-[#0E2C2D] border border-white/10 p-4 space-y-1"
           >
-            <div className="text-xs text-[#8C8577]">{stat.label}</div>
-            <div className="font-mono-tabular text-2xl font-semibold text-[#ECD279]">
+            <div className="text-xs text-[#948A72]">{stat.label}</div>
+            <div className="font-mono-tabular text-2xl font-semibold text-[#F8CB6B]">
               {stat.value}
             </div>
           </div>
@@ -838,7 +838,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       </div>
 
       {/* Connector Tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-1.5 rounded-2xl bg-[#101015] border border-white/10">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-1.5 rounded-2xl bg-[#0E2C2D] border border-white/10">
         {[
           {id: 'manage' as const, label: isAr ? 'اشتراكاتي' : 'My Plans', Icon: Activity},
           {id: 'm3u' as const, label: 'M3U Playlist', Icon: Link2},
@@ -858,8 +858,8 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
               }}
               className={`min-h-[44px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 transition-all whitespace-nowrap ${
                 active
-                  ? 'bg-gradient-to-r from-[#D4AF37] to-[#ECD279] text-[#070709] font-semibold'
-                  : 'text-[#A39C8E] hover:text-[#F5EFE0] hover:bg-white/5'
+                  ? 'bg-gradient-to-r from-[#E3A736] to-[#F8CB6B] text-[#071A1B] font-semibold'
+                  : 'text-[#B7A98B] hover:text-[#F8EEDB] hover:bg-white/5'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />
@@ -873,7 +873,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
         <div
           className={`rounded-xl p-4 text-sm border ${
             statusMsg.kind === 'ok'
-              ? 'bg-[#D4AF37]/10 border-[#D4AF37]/40 text-[#ECD279]'
+              ? 'bg-[#E3A736]/10 border-[#E3A736]/40 text-[#F8CB6B]'
               : 'bg-red-950/40 border-red-500/40 text-red-200'
           }`}
         >
@@ -893,20 +893,20 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 key={src.id}
                 className={`rounded-2xl border p-5 md:p-6 transition-all space-y-4 ${
                   enabled
-                    ? 'bg-[#101015] border-[#D4AF37]/25'
+                    ? 'bg-[#0E2C2D] border-[#E3A736]/25'
                     : 'bg-[#0C0C10] border-white/10 opacity-75'
                 }`}
               >
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h2 className="font-display text-2xl font-semibold text-[#F5EFE0] truncate">
+                      <h2 className="font-display text-2xl font-semibold text-[#F8EEDB] truncate">
                         {src.name}
                       </h2>
-                      <span className="text-xs font-mono-tabular text-[#D4AF37]">
+                      <span className="text-xs font-mono-tabular text-[#E3A736]">
                         · {src.type.toUpperCase()}
                       </span>
-                      <span className="text-xs text-[#C7C0B2]">
+                      <span className="text-xs text-[#D9CDB4]">
                         · {enabled ? t.active : t.disabled}
                       </span>
                       {src.isTrial && (
@@ -916,7 +916,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#9B9588] font-mono-tabular">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#A99C82] font-mono-tabular">
                       <span>{src.channelCount} Live</span>
                       <span aria-hidden="true">·</span>
                       <span>{src.vodCount} VOD</span>
@@ -955,14 +955,14 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                             ? 'text-red-300 font-medium'
                             : expiry.tone === 'warn'
                               ? 'text-amber-300 font-medium'
-                              : 'text-[#ECD279]'
+                              : 'text-[#F8CB6B]'
                         }
                       >
                         {isAr ? 'الصلاحية: ' : 'Expiry: '}
                         {expiry.label}
                       </span>
                       {src.accountStatus && (
-                        <span className="text-[#8C8577]"> · {src.accountStatus}</span>
+                        <span className="text-[#948A72]"> · {src.accountStatus}</span>
                       )}
                     </div>
                   </div>
@@ -974,9 +974,9 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                       data-tv-focusable="true"
                       onClick={() => handleRefreshSource(src)}
                       disabled={probingId === src.id}
-                      className="min-h-[40px] px-3.5 rounded-xl bg-[#181820] border border-[#D4AF37]/30 hover:border-[#D4AF37] text-xs font-medium text-[#F5EFE0] flex items-center gap-1.5"
+                      className="min-h-[40px] px-3.5 rounded-xl bg-[#123536] border border-[#E3A736]/30 hover:border-[#E3A736] text-xs font-medium text-[#F8EEDB] flex items-center gap-1.5"
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 text-[#D4AF37] ${probingId === src.id ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-3.5 h-3.5 text-[#E3A736] ${probingId === src.id ? 'animate-spin' : ''}`} />
                       <span>{src.type === 'm3u' && src.url ? t.refreshAll : t.checkStatus}</span>
                     </button>
 
@@ -986,7 +986,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                         data-tv-focusable="true"
                         onClick={() => runAiClassify(src.id, srcChannels)}
                         disabled={aiClassifyingId === src.id}
-                        className="min-h-[40px] px-3.5 rounded-xl bg-[#181820] border border-white/15 hover:border-[#D4AF37] text-xs font-medium text-[#ECD279] flex items-center gap-1.5"
+                        className="min-h-[40px] px-3.5 rounded-xl bg-[#123536] border border-white/15 hover:border-[#E3A736] text-xs font-medium text-[#F8CB6B] flex items-center gap-1.5"
                       >
                         <Sparkles className={`w-3.5 h-3.5 ${aiClassifyingId === src.id ? 'animate-pulse' : ''}`} />
                         <span>{aiClassifyingId === src.id ? (isAr ? 'جاري الفرز...' : 'Sorting...') : isAr ? 'فرز بالذكاء' : 'AI Sort'}</span>
@@ -998,7 +998,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onUpdateSource(src.id, {enabled: !enabled})}
-                          className="min-h-[40px] px-3 rounded-xl border border-white/15 text-xs text-[#C7C0B2] hover:text-white flex items-center gap-1.5"
+                          className="min-h-[40px] px-3 rounded-xl border border-white/15 text-xs text-[#D9CDB4] hover:text-white flex items-center gap-1.5"
                         >
                           {enabled ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                           <span>{enabled ? (isAr ? 'إيقاف' : 'Pause') : isAr ? 'تفعيل' : 'Enable'}</span>
@@ -1026,13 +1026,13 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <form
             onSubmit={handleM3uUrlSubmit}
-            className="rounded-2xl bg-[#101015] border border-white/10 p-6 space-y-4"
+            className="rounded-2xl bg-[#0E2C2D] border border-white/10 p-6 space-y-4"
           >
-            <h2 className="font-display text-2xl font-semibold text-[#F5EFE0]">
+            <h2 className="font-display text-2xl font-semibold text-[#F8EEDB]">
               {isAr ? 'استيراد اشتراك M3U / M3U8 عبر رابط' : 'Import via M3U / M3U8 URL'}
             </h2>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A39C8E]">
+              <label className="text-xs font-medium text-[#B7A98B]">
                 {isAr ? 'اسم الاشتراك' : 'Subscription Name'}
               </label>
               <input
@@ -1040,11 +1040,11 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 value={m3uName}
                 onChange={(e) => setM3uName(e.target.value)}
                 placeholder={isAr ? 'مثال: باقة القنوات المفتوحة' : 'e.g. Authorized Sports & News'}
-                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#09090D] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B2526] border border-white/10 focus:border-[#E3A736] focus:outline-none text-sm text-[#F8EEDB]"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A39C8E]">
+              <label className="text-xs font-medium text-[#B7A98B]">
                 {isAr ? 'رابط القائمة (HTTP/HTTPS)' : 'Playlist URL (HTTP/HTTPS)'}
               </label>
               <input
@@ -1055,25 +1055,25 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 value={m3uUrl}
                 onChange={(e) => setM3uUrl(e.target.value)}
                 placeholder="https://example.org/authorized-playlist.m3u8"
-                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#09090D] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B2526] border border-white/10 focus:border-[#E3A736] focus:outline-none text-sm text-[#F8EEDB]"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A39C8E]">
+              <label className="text-xs font-medium text-[#B7A98B]">
                 {isAr ? 'تاريخ انتهاء الاشتراك (اختياري للتذكير)' : 'Expiry Date (optional reminder)'}
               </label>
               <input
                 type="date"
                 value={m3uExpiry}
                 onChange={(e) => setM3uExpiry(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#09090D] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B2526] border border-white/10 focus:border-[#E3A736] focus:outline-none text-sm text-[#F8EEDB]"
               />
             </div>
             <button
               type="submit"
               data-tv-focusable="true"
               disabled={busy}
-              className="w-full min-h-[44px] rounded-xl bg-[#D4AF37] hover:bg-[#ECD279] disabled:opacity-50 text-[#070709] text-sm font-semibold transition-colors"
+              className="w-full min-h-[44px] rounded-xl bg-[#E3A736] hover:bg-[#F8CB6B] disabled:opacity-50 text-[#071A1B] text-sm font-semibold transition-colors"
             >
               {busy
                 ? isAr
@@ -1085,11 +1085,11 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
             </button>
           </form>
 
-          <div className="rounded-2xl bg-[#101015] border border-white/10 p-6 space-y-4">
-            <h2 className="font-display text-2xl font-semibold text-[#F5EFE0]">
+          <div className="rounded-2xl bg-[#0E2C2D] border border-white/10 p-6 space-y-4">
+            <h2 className="font-display text-2xl font-semibold text-[#F8EEDB]">
               {isAr ? 'رفع ملف أو لصق نص M3U' : 'Local File or Raw M3U Text'}
             </h2>
-            <label className="flex items-center justify-center gap-2.5 min-h-[48px] px-4 rounded-xl border border-dashed border-[#D4AF37]/40 bg-[#09090D] hover:border-[#D4AF37] text-sm text-[#ECD279] cursor-pointer transition-colors">
+            <label className="flex items-center justify-center gap-2.5 min-h-[48px] px-4 rounded-xl border border-dashed border-[#E3A736]/40 bg-[#0B2526] hover:border-[#E3A736] text-sm text-[#F8CB6B] cursor-pointer transition-colors">
               <FileUp className="w-4 h-4" />
               <span>{isAr ? 'اختيار ملف .m3u / .m3u8' : 'Choose .m3u / .m3u8 File'}</span>
               <input
@@ -1105,7 +1105,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
               value={m3uRawText}
               onChange={(e) => setM3uRawText(e.target.value)}
               placeholder={'#EXTM3U\n#EXTINF:-1 group-title="News",Channel Name\nhttps://stream.example.com/live.m3u8'}
-              className="w-full p-3.5 rounded-xl bg-[#09090D] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-xs font-mono-tabular text-[#E5DEC9]"
+              className="w-full p-3.5 rounded-xl bg-[#0B2526] border border-white/10 focus:border-[#E3A736] focus:outline-none text-xs font-mono-tabular text-[#EFE2C8]"
             />
             <button
               type="button"
@@ -1120,7 +1120,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 }
               }}
               disabled={!m3uRawText.trim()}
-              className="w-full min-h-[44px] rounded-xl bg-[#181820] hover:bg-[#D4AF37] hover:text-[#070709] border border-[#D4AF37]/30 disabled:opacity-40 text-sm font-medium text-[#F5EFE0] transition-colors"
+              className="w-full min-h-[44px] rounded-xl bg-[#123536] hover:bg-[#E3A736] hover:text-[#071A1B] border border-[#E3A736]/30 disabled:opacity-40 text-sm font-medium text-[#F8EEDB] transition-colors"
             >
               {isAr ? 'تحليل وإضافة القائمة' : 'Parse Pasted Playlist'}
             </button>
@@ -1132,19 +1132,19 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       {activeTab === 'xtream' && (
         <form
           onSubmit={(e) => handleXtreamSubmit(e)}
-          className="max-w-2xl rounded-2xl bg-[#101015] border border-white/10 p-6 space-y-4"
+          className="max-w-2xl rounded-2xl bg-[#0E2C2D] border border-white/10 p-6 space-y-4"
         >
-          <h2 className="font-display text-2xl font-semibold text-[#F5EFE0]">
+          <h2 className="font-display text-2xl font-semibold text-[#F8EEDB]">
             {isAr ? 'تسجيل دخول Xtream Codes' : 'Xtream Codes API Login'}
           </h2>
-          <p className="text-xs text-[#9B9588]">
+          <p className="text-xs text-[#A99C82]">
             {isAr
               ? 'يجلب تلقائياً القنوات المباشرة، الأفلام، المسلسلات، تاريخ انتهاء الاشتراك، وعدد الأجهزة المسموحة.'
               : 'Automatically imports Live TV, Movies, Series, expiry date, and active/max connections via player_api.php.'}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-medium text-[#A39C8E]">
+              <label className="text-xs font-medium text-[#B7A98B]">
                 {isAr ? 'اسم الاشتراك' : 'Profile Label'}
               </label>
               <input
@@ -1152,11 +1152,11 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 value={xtName}
                 onChange={(e) => setXtName(e.target.value)}
                 placeholder={isAr ? 'مثال: اشتراك المنزل' : 'e.g. Home Server'}
-                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#09090D] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B2526] border border-white/10 focus:border-[#E3A736] focus:outline-none text-sm text-[#F8EEDB]"
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-medium text-[#A39C8E]">
+              <label className="text-xs font-medium text-[#B7A98B]">
                 {isAr ? 'رابط السيرفر (http/https)' : 'Server URL (http/https)'}
               </label>
               <input
@@ -1167,11 +1167,11 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 value={xtServer}
                 onChange={(e) => setXtServer(e.target.value)}
                 placeholder="http://portal.example.com:8080"
-                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#09090D] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B2526] border border-white/10 focus:border-[#E3A736] focus:outline-none text-sm text-[#F8EEDB]"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A39C8E]">
+              <label className="text-xs font-medium text-[#B7A98B]">
                 {isAr ? 'اسم المستخدم' : 'Username'}
               </label>
               <input
@@ -1180,11 +1180,11 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 value={xtUser}
                 onChange={(e) => setXtUser(e.target.value)}
                 placeholder="Username"
-                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#09090D] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B2526] border border-white/10 focus:border-[#E3A736] focus:outline-none text-sm text-[#F8EEDB]"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A39C8E]">
+              <label className="text-xs font-medium text-[#B7A98B]">
                 {isAr ? 'كلمة المرور' : 'Password'}
               </label>
               <input
@@ -1193,7 +1193,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 value={xtPass}
                 onChange={(e) => setXtPass(e.target.value)}
                 placeholder="Password"
-                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#09090D] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B2526] border border-white/10 focus:border-[#E3A736] focus:outline-none text-sm text-[#F8EEDB]"
               />
             </div>
           </div>
@@ -1201,7 +1201,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
             type="submit"
             data-tv-focusable="true"
             disabled={busy}
-            className="w-full min-h-[44px] rounded-xl bg-[#D4AF37] hover:bg-[#ECD279] disabled:opacity-50 text-[#070709] text-sm font-semibold transition-colors"
+            className="w-full min-h-[44px] rounded-xl bg-[#E3A736] hover:bg-[#F8CB6B] disabled:opacity-50 text-[#071A1B] text-sm font-semibold transition-colors"
           >
             {busy
               ? isAr
@@ -1218,19 +1218,19 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       {activeTab === 'stalker' && (
         <form
           onSubmit={(e) => handleStalkerSubmit(e)}
-          className="max-w-2xl rounded-2xl bg-[#101015] border border-white/10 p-6 space-y-4"
+          className="max-w-2xl rounded-2xl bg-[#0E2C2D] border border-white/10 p-6 space-y-4"
         >
-          <h2 className="font-display text-2xl font-semibold text-[#F5EFE0]">
+          <h2 className="font-display text-2xl font-semibold text-[#F8EEDB]">
             Stalker / Ministra Portal
           </h2>
-          <p className="text-xs text-[#9B9588]">
+          <p className="text-xs text-[#A99C82]">
             {isAr
               ? 'يدعم المصافحة التلقائية مع portal.php و load.php وجلب حالة الحساب وتاريخ الانتهاء.'
               : 'Supports automatic handshake across portal.php and server/load.php, plus account expiry lookup.'}
           </p>
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A39C8E]">
+              <label className="text-xs font-medium text-[#B7A98B]">
                 {isAr ? 'اسم البوابة' : 'Portal Name'}
               </label>
               <input
@@ -1238,11 +1238,11 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 value={stName}
                 onChange={(e) => setStName(e.target.value)}
                 placeholder="Living Room STB"
-                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#09090D] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B2526] border border-white/10 focus:border-[#E3A736] focus:outline-none text-sm text-[#F8EEDB]"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A39C8E]">
+              <label className="text-xs font-medium text-[#B7A98B]">
                 {isAr ? 'رابط البوابة' : 'Portal URL'}
               </label>
               <input
@@ -1253,16 +1253,16 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 value={stUrl}
                 onChange={(e) => setStUrl(e.target.value)}
                 placeholder="http://portal.example.com/stalker_portal/c/"
-                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#09090D] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B2526] border border-white/10 focus:border-[#E3A736] focus:outline-none text-sm text-[#F8EEDB]"
               />
             </div>
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-[#A39C8E]">MAC Address</label>
+                <label className="text-xs font-medium text-[#B7A98B]">MAC Address</label>
                 <button
                   type="button"
                   onClick={generateRandomMac}
-                  className="text-xs text-[#D4AF37] hover:text-[#ECD279]"
+                  className="text-xs text-[#E3A736] hover:text-[#F8CB6B]"
                 >
                   {isAr ? 'توليد MAC عشوائي' : 'Generate MAC'}
                 </button>
@@ -1273,7 +1273,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 value={stMac}
                 onChange={(e) => setStMac(e.target.value.toUpperCase())}
                 placeholder="00:1A:79:XX:XX:XX"
-                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#09090D] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm font-mono-tabular text-[#F5EFE0]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B2526] border border-white/10 focus:border-[#E3A736] focus:outline-none text-sm font-mono-tabular text-[#F8EEDB]"
               />
             </div>
           </div>
@@ -1281,7 +1281,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
             type="submit"
             data-tv-focusable="true"
             disabled={busy}
-            className="w-full min-h-[44px] rounded-xl bg-[#D4AF37] hover:bg-[#ECD279] disabled:opacity-50 text-[#070709] text-sm font-semibold transition-colors"
+            className="w-full min-h-[44px] rounded-xl bg-[#E3A736] hover:bg-[#F8CB6B] disabled:opacity-50 text-[#071A1B] text-sm font-semibold transition-colors"
           >
             {busy
               ? isAr
@@ -1296,14 +1296,14 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
 
       {/* QR Code Easy Connection Tab */}
       {activeTab === 'qr' && (
-        <div className="rounded-2xl bg-[#101015] border border-[#D4AF37]/30 p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          <div className="flex flex-col items-center justify-center p-6 rounded-2xl bg-[#F5EFE0] text-[#070709] w-fit mx-auto">
+        <div className="rounded-2xl bg-[#0E2C2D] border border-[#E3A736]/30 p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div className="flex flex-col items-center justify-center p-6 rounded-2xl bg-[#F8EEDB] text-[#071A1B] w-fit mx-auto">
             {companionUrl ? (
               <QRCodeSVG
                 value={companionUrl}
                 size={210}
-                bgColor="#F5EFE0"
-                fgColor="#070709"
+                bgColor="#F8EEDB"
+                fgColor="#071A1B"
                 level="M"
               />
             ) : (
@@ -1314,31 +1314,31 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           </div>
 
           <div className="space-y-4">
-            <div className="text-xs font-medium text-[#D4AF37]">
+            <div className="text-xs font-medium text-[#E3A736]">
               {isAr ? 'إقران الهاتف بالتلفاز فوراً' : 'TV-to-Phone Instant Pairing'}
             </div>
-            <h2 className="font-display text-3xl font-semibold text-[#F5EFE0]">
+            <h2 className="font-display text-3xl font-semibold text-[#F8EEDB]">
               {isAr ? 'امسح الرمز لإرسال الاشتراك من هاتفك' : 'Scan to Send Subscription from Phone'}
             </h2>
-            <p className="text-sm text-[#A39C8E] leading-relaxed">
+            <p className="text-sm text-[#B7A98B] leading-relaxed">
               {isAr
                 ? 'بدلاً من كتابة الروابط الطويلة بالريموت، امسح الرمز بهاتفك لإرسال رابط M3U أو حساب Xtream أو Stalker مباشرة إلى هذه الشاشة.'
                 : 'Avoid typing long URLs with a TV remote. Scan this QR code with your phone to send an M3U, Xtream, or Stalker login directly to this screen.'}
             </p>
 
-            <div className="rounded-xl bg-[#09090D] border border-white/10 p-4 flex items-center justify-between gap-4">
+            <div className="rounded-xl bg-[#0B2526] border border-white/10 p-4 flex items-center justify-between gap-4">
               <div>
-                <div className="text-[11px] text-[#8C8577]">
+                <div className="text-[11px] text-[#948A72]">
                   {isAr ? 'رمز الاقتران' : 'Pairing Code'}
                 </div>
-                <div className="font-mono-tabular text-2xl font-semibold tracking-widest text-[#ECD279]">
+                <div className="font-mono-tabular text-2xl font-semibold tracking-widest text-[#F8CB6B]">
                   {pairCode || '------'}
                 </div>
               </div>
-              <div className="text-xs font-medium text-[#F5EFE0] flex items-center gap-1.5">
+              <div className="text-xs font-medium text-[#F8EEDB] flex items-center gap-1.5">
                 {pairStatus === 'received' ? (
                   <>
-                    <CheckCircle2 className="w-4 h-4 text-[#D4AF37]" />
+                    <CheckCircle2 className="w-4 h-4 text-[#E3A736]" />
                     <span>{isAr ? 'تم الاستلام' : 'Received'}</span>
                   </>
                 ) : (
@@ -1352,9 +1352,9 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 type="button"
                 data-tv-focusable="true"
                 onClick={createQrSession}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#181820] border border-white/15 hover:border-[#D4AF37] text-xs font-medium text-[#F5EFE0] flex items-center gap-2"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#123536] border border-white/15 hover:border-[#E3A736] text-xs font-medium text-[#F8EEDB] flex items-center gap-2"
               >
-                <RefreshCw className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <RefreshCw className="w-3.5 h-3.5 text-[#E3A736]" />
                 <span>{isAr ? 'رمز جديد' : 'New Code'}</span>
               </button>
 
@@ -1363,7 +1363,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                   href={companionUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[42px] px-4 py-2 rounded-xl border border-[#D4AF37]/30 text-xs font-medium text-[#ECD279] hover:bg-[#D4AF37]/10 flex items-center gap-2"
+                  className="min-h-[42px] px-4 py-2 rounded-xl border border-[#E3A736]/30 text-xs font-medium text-[#F8CB6B] hover:bg-[#E3A736]/10 flex items-center gap-2"
                 >
                   <span>{isAr ? 'فتح رابط الهاتف' : 'Open Phone Link'}</span>
                 </a>
@@ -1374,9 +1374,9 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       )}
 
       {/* Legal Notice */}
-      <div className="rounded-xl bg-[#111116] border border-[#D4AF37]/20 p-4 flex items-start gap-3">
-        <ShieldCheck className="w-5 h-5 text-[#D4AF37] shrink-0 mt-0.5" />
-        <p className="text-xs text-[#B5AEA0] leading-relaxed">
+      <div className="rounded-xl bg-[#0E2C2D] border border-[#E3A736]/20 p-4 flex items-start gap-3">
+        <ShieldCheck className="w-5 h-5 text-[#E3A736] shrink-0 mt-0.5" />
+        <p className="text-xs text-[#C9BCA2] leading-relaxed">
           {isAr
             ? 'haydi 3d مشغل وسائط مخصص فقط للاشتراكات والقنوات القانونية المصرح بها أو البث العام المفتوح، ولا يستضيف أو يوفر أي محتوى غير مرخص.'
             : 'haydi 3d is a media launcher strictly for legally authorized IPTV subscriptions, personal media servers, and open-access public broadcasts.'}

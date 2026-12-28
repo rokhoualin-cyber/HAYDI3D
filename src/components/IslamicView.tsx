@@ -336,23 +336,23 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
   return (
     <div className="space-y-8 pb-24 md:pb-16">
       {/* Header Banner */}
-      <section className="rounded-2xl border border-[#D4AF37]/35 bg-gradient-to-br from-[#0F120E]/90 via-[#0B0D0F]/90 to-[#141008]/90 backdrop-blur-md p-6 md:p-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <section className="rounded-2xl border border-[#E3A736]/35 bg-gradient-to-br from-[#0F120E]/90 via-[#0B0D0F]/90 to-[#141008]/90 backdrop-blur-md p-6 md:p-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#ECD279]">
-            <Moon className="w-4 h-4 text-[#D4AF37]" />
+          <div className="flex items-center gap-2 text-xs font-medium text-[#F8CB6B]">
+            <Moon className="w-4 h-4 text-[#E3A736]" />
             <span>HAYDI3D ISLAMIC</span>
           </div>
-          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F5EFE0]">
+          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F8EEDB]">
             {isAr ? 'الركن الإسلامي والقرآن الكريم' : 'Islamic & Quran Hub'}
           </h1>
-          <p className="text-sm text-[#C7C0B2]">
+          <p className="text-sm text-[#D9CDB4]">
             {isAr
               ? 'مواقيت الصلاة الحية، القرآن الكريم كاملاً بالصوت، الأذكار اليومية، وإذاعات القرآن المباشرة.'
               : 'Live prayer times, full Holy Quran reader & audio recitation, daily Azkar, and live Quran radios.'}
           </p>
         </div>
         {hijriDate && (
-          <div className="px-4 py-2 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/35 text-xs font-medium text-[#ECD279] whitespace-nowrap">
+          <div className="px-4 py-2 rounded-xl bg-[#E3A736]/15 border border-[#E3A736]/35 text-xs font-medium text-[#F8CB6B] whitespace-nowrap">
             {hijriDate}
           </div>
         )}
@@ -373,8 +373,8 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
             onClick={() => setSubTab(id)}
             className={`min-h-[42px] px-4 rounded-xl text-xs font-medium flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors ${
               subTab === id
-                ? 'bg-[#D4AF37] text-[#070709] font-semibold'
-                : 'bg-[#101016] border border-white/10 text-[#C7C0B2] hover:border-[#D4AF37]/50'
+                ? 'bg-[#E3A736] text-[#071A1B] font-semibold'
+                : 'bg-[#0E2C2D] border border-white/10 text-[#D9CDB4] hover:border-[#E3A736]/50'
             }`}
           >
             <Icon className="w-4 h-4" />
@@ -391,30 +391,30 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
               e.preventDefault();
               fetchPrayers(city.trim() || 'Algiers', country.trim() || 'Algeria');
             }}
-            className="flex flex-wrap items-end gap-3 rounded-2xl bg-[#101016]/85 border border-white/10 p-4"
+            className="flex flex-wrap items-end gap-3 rounded-2xl bg-[#0E2C2D]/85 border border-white/10 p-4"
           >
             <div className="flex-1 min-w-[140px] space-y-1">
-              <label className="text-[11px] text-[#A39C8E]">{isAr ? 'المدينة' : 'City'}</label>
+              <label className="text-[11px] text-[#B7A98B]">{isAr ? 'المدينة' : 'City'}</label>
               <input
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full min-h-[40px] px-3 rounded-lg bg-[#171720] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0]"
+                className="w-full min-h-[40px] px-3 rounded-lg bg-[#171720] border border-white/10 focus:border-[#E3A736] focus:outline-none text-sm text-[#F8EEDB]"
               />
             </div>
             <div className="flex-1 min-w-[140px] space-y-1">
-              <label className="text-[11px] text-[#A39C8E]">{isAr ? 'الدولة' : 'Country'}</label>
+              <label className="text-[11px] text-[#B7A98B]">{isAr ? 'الدولة' : 'Country'}</label>
               <input
                 type="text"
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="w-full min-h-[40px] px-3 rounded-lg bg-[#171720] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0]"
+                className="w-full min-h-[40px] px-3 rounded-lg bg-[#171720] border border-white/10 focus:border-[#E3A736] focus:outline-none text-sm text-[#F8EEDB]"
               />
             </div>
             <button
               type="submit"
               disabled={prayerLoading}
-              className="min-h-[40px] px-5 rounded-lg bg-[#D4AF37] text-[#070709] text-xs font-semibold flex items-center gap-2"
+              className="min-h-[40px] px-5 rounded-lg bg-[#E3A736] text-[#071A1B] text-xs font-semibold flex items-center gap-2"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${prayerLoading ? 'animate-spin' : ''}`} />
               <span>{isAr ? 'تحديث المواقيت' : 'Update'}</span>
@@ -435,8 +435,8 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
                   }}
                   className={`min-h-[34px] px-3 rounded-lg text-xs whitespace-nowrap shrink-0 transition-colors ${
                     active
-                      ? 'bg-[#D4AF37]/25 border border-[#D4AF37] text-[#ECD279]'
-                      : 'bg-[#111118] border border-white/10 text-[#C7C0B2] hover:border-[#D4AF37]/40'
+                      ? 'bg-[#E3A736]/25 border border-[#E3A736] text-[#F8CB6B]'
+                      : 'bg-[#0E2C2D] border border-white/10 text-[#D9CDB4] hover:border-[#E3A736]/40'
                   }`}
                 >
                   {isAr ? qc.labelAr : qc.city}
@@ -446,15 +446,15 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
           </div>
 
           {nextPrayerInfo && timings && (
-            <div className="rounded-2xl bg-[#12110B] border border-[#D4AF37]/45 p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="rounded-2xl bg-[#12110B] border border-[#E3A736]/45 p-5 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <div className="text-xs text-[#A39C8E]">{isAr ? 'الصلاة القادمة' : 'Next Prayer'}</div>
-                <div className="font-display text-3xl text-[#ECD279] font-semibold">
+                <div className="text-xs text-[#B7A98B]">{isAr ? 'الصلاة القادمة' : 'Next Prayer'}</div>
+                <div className="font-display text-3xl text-[#F8CB6B] font-semibold">
                   {isAr ? PRAYER_NAMES_AR[nextPrayerInfo.key] : nextPrayerInfo.key} · {nextPrayerInfo.time}
                 </div>
               </div>
               {(nextPrayerInfo.hours > 0 || nextPrayerInfo.minutes > 0) && (
-                <div className="font-mono-tabular text-lg font-bold text-[#F5EFE0]">
+                <div className="font-mono-tabular text-lg font-bold text-[#F8EEDB]">
                   {isAr
                     ? `بعد ${nextPrayerInfo.hours}س ${nextPrayerInfo.minutes}د`
                     : `in ${nextPrayerInfo.hours}h ${nextPrayerInfo.minutes}m`}
@@ -464,7 +464,7 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
           )}
 
           {prayerError ? (
-            <div className="rounded-xl bg-[#121219] border border-white/10 p-5 text-sm text-[#D6CFC2]">
+            <div className="rounded-xl bg-[#121219] border border-white/10 p-5 text-sm text-[#E3D8C2]">
               {prayerError}
             </div>
           ) : timings ? (
@@ -476,14 +476,14 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
                     key={key}
                     className={`rounded-2xl p-5 text-center border space-y-1.5 ${
                       isNext
-                        ? 'bg-[#D4AF37]/15 border-[#D4AF37]'
-                        : 'bg-[#101016]/85 border-white/10'
+                        ? 'bg-[#E3A736]/15 border-[#E3A736]'
+                        : 'bg-[#0E2C2D]/85 border-white/10'
                     }`}
                   >
-                    <div className="text-xs font-medium text-[#C7C0B2]">
+                    <div className="text-xs font-medium text-[#D9CDB4]">
                       {isAr ? PRAYER_NAMES_AR[key] : key}
                     </div>
-                    <div className="font-mono-tabular text-2xl font-bold text-[#ECD279]">
+                    <div className="font-mono-tabular text-2xl font-bold text-[#F8CB6B]">
                       {timings[key]}
                     </div>
                   </div>
@@ -497,15 +497,15 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
       {/* Holy Quran Reader & Audio Recitation */}
       {subTab === 'quran' && (
         <section className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
-          <div className="rounded-2xl bg-[#101016]/85 border border-white/10 p-4 flex flex-col max-h-[600px]">
+          <div className="rounded-2xl bg-[#0E2C2D]/85 border border-white/10 p-4 flex flex-col max-h-[600px]">
             <div className="relative mb-3">
-              <Search className="w-3.5 h-3.5 text-[#D4AF37] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-[#E3A736] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={surahQuery}
                 onChange={(e) => setSurahQuery(e.target.value)}
                 placeholder={isAr ? 'ابحث باسم السورة أو رقمها...' : 'Search Surah...'}
-                className="w-full min-h-[38px] ps-9 pe-3 rounded-lg bg-[#171720] border border-white/10 text-xs text-[#F5EFE0]"
+                className="w-full min-h-[38px] ps-9 pe-3 rounded-lg bg-[#171720] border border-white/10 text-xs text-[#F8EEDB]"
               />
             </div>
             <div className="overflow-y-auto space-y-1 flex-1">
@@ -516,27 +516,27 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
                   onClick={() => loadSurah(s.number)}
                   className={`w-full px-3 py-2 rounded-lg text-start flex items-center justify-between gap-2 text-xs transition-colors ${
                     s.number === selectedSurah
-                      ? 'bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-[#ECD279]'
-                      : 'hover:bg-white/5 text-[#E5DEC9]'
+                      ? 'bg-[#E3A736]/20 border border-[#E3A736]/50 text-[#F8CB6B]'
+                      : 'hover:bg-white/5 text-[#EFE2C8]'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
-                    <span className="font-mono-tabular text-[#D4AF37] w-6">{s.number}</span>
+                    <span className="font-mono-tabular text-[#E3A736] w-6">{s.number}</span>
                     <span className="truncate font-medium">{s.name}</span>
                   </span>
-                  <span className="text-[10px] text-[#8C8577] shrink-0">{s.numberOfAyahs}</span>
+                  <span className="text-[10px] text-[#948A72] shrink-0">{s.numberOfAyahs}</span>
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#101016]/85 border border-white/10 p-5 md:p-6 space-y-4 max-h-[600px] overflow-y-auto">
+          <div className="rounded-2xl bg-[#0E2C2D]/85 border border-white/10 p-5 md:p-6 space-y-4 max-h-[600px] overflow-y-auto">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
               <div>
-                <h2 className="font-display text-2xl font-semibold text-[#ECD279]">
+                <h2 className="font-display text-2xl font-semibold text-[#F8CB6B]">
                   {activeSurahMeta ? `${activeSurahMeta.name} · ${activeSurahMeta.englishName}` : `Surah ${selectedSurah}`}
                 </h2>
-                <p className="text-xs text-[#9B9588]">
+                <p className="text-xs text-[#A99C82]">
                   {isAr ? 'تلاوة الشيخ مشاري راشد العفاسي — اضغط على أي آية للاستماع' : 'Recitation: Mishary Alafasy — tap any ayah to listen'}
                 </p>
               </div>
@@ -544,9 +544,9 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
                 <button
                   type="button"
                   onClick={() => playAyahAudio(ayahs[0])}
-                  className="min-h-[38px] px-4 rounded-xl bg-[#D4AF37] text-[#070709] text-xs font-semibold flex items-center gap-1.5"
+                  className="min-h-[38px] px-4 rounded-xl bg-[#E3A736] text-[#071A1B] text-xs font-semibold flex items-center gap-1.5"
                 >
-                  <Play className="w-3.5 h-3.5 fill-[#070709]" />
+                  <Play className="w-3.5 h-3.5 fill-[#071A1B]" />
                   <span>{isAr ? 'تشغيل السورة' : 'Play Surah'}</span>
                 </button>
               )}
@@ -559,7 +559,7 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
             )}
 
             {quranLoading ? (
-              <div className="py-12 text-center text-sm text-[#9B9588]">
+              <div className="py-12 text-center text-sm text-[#A99C82]">
                 {isAr ? 'جارٍ تحميل السورة...' : 'Loading Surah...'}
               </div>
             ) : (
@@ -573,17 +573,17 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
                       onClick={() => playAyahAudio(ayah)}
                       className={`w-full text-right p-4 rounded-xl border transition-colors flex items-start justify-between gap-3 ${
                         isPlaying
-                          ? 'bg-[#D4AF37]/15 border-[#D4AF37]/60'
-                          : 'bg-[#14141C] border-white/5 hover:border-[#D4AF37]/30'
+                          ? 'bg-[#E3A736]/15 border-[#E3A736]/60'
+                          : 'bg-[#14141C] border-white/5 hover:border-[#E3A736]/30'
                       }`}
                     >
-                      <p className="text-lg md:text-xl leading-loose text-[#F5EFE0] flex-1">
+                      <p className="text-lg md:text-xl leading-loose text-[#F8EEDB] flex-1">
                         {ayah.text}{' '}
-                        <span className="inline-flex items-center justify-center w-7 h-7 rounded-full border border-[#D4AF37]/50 text-[#ECD279] text-xs font-mono-tabular">
+                        <span className="inline-flex items-center justify-center w-7 h-7 rounded-full border border-[#E3A736]/50 text-[#F8CB6B] text-xs font-mono-tabular">
                           {ayah.numberInSurah}
                         </span>
                       </p>
-                      <span className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center shrink-0 mt-1 text-[#D4AF37]">
+                      <span className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center shrink-0 mt-1 text-[#E3A736]">
                         {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                       </span>
                     </button>
@@ -611,8 +611,8 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
                   onClick={() => setAzkarFilter(cat.id)}
                   className={`min-h-[38px] px-4 rounded-lg text-xs font-medium ${
                     azkarFilter === cat.id
-                      ? 'bg-[#D4AF37] text-[#070709] font-semibold'
-                      : 'bg-[#111116] border border-white/10 text-[#C7C0B2]'
+                      ? 'bg-[#E3A736] text-[#071A1B] font-semibold'
+                      : 'bg-[#0E2C2D] border border-white/10 text-[#D9CDB4]'
                   }`}
                 >
                   {isAr ? cat.ar : cat.en}
@@ -622,7 +622,7 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
             <button
               type="button"
               onClick={() => setAzkarCounts({})}
-              className="min-h-[36px] px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-[#C7C0B2] flex items-center gap-1.5"
+              className="min-h-[36px] px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-[#D9CDB4] flex items-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{isAr ? 'تصفير العداد' : 'Reset'}</span>
@@ -645,15 +645,15 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
                   }
                   className={`rounded-2xl p-6 text-right border transition-all flex flex-col justify-between gap-4 ${
                     done
-                      ? 'bg-[#10B981]/10 border-[#10B981]/50'
-                      : 'bg-[#101016]/85 border-white/10 hover:border-[#D4AF37]/60'
+                      ? 'bg-[#2FA79B]/10 border-[#2FA79B]/50'
+                      : 'bg-[#0E2C2D]/85 border-white/10 hover:border-[#E3A736]/60'
                   }`}
                 >
-                  <p className="text-lg leading-relaxed text-[#F5EFE0]" dir="rtl">
+                  <p className="text-lg leading-relaxed text-[#F8EEDB]" dir="rtl">
                     {item.text}
                   </p>
                   <div className="flex items-center justify-between text-xs pt-3 border-t border-white/5 w-full">
-                    <span className={done ? 'text-emerald-400 font-semibold' : 'text-[#A39C8E]'}>
+                    <span className={done ? 'text-emerald-400 font-semibold' : 'text-[#B7A98B]'}>
                       {done
                         ? isAr
                           ? 'مكتمل ✓'
@@ -662,7 +662,7 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
                           ? 'اضغط للعدّ'
                           : 'Tap to count'}
                     </span>
-                    <span className="font-mono-tabular text-base font-bold text-[#ECD279]">
+                    <span className="font-mono-tabular text-base font-bold text-[#F8CB6B]">
                       {count} / {item.target}
                     </span>
                   </div>
@@ -689,26 +689,26 @@ export const IslamicView: React.FC<IslamicViewProps> = ({language}) => {
                 key={radio.id}
                 className={`rounded-2xl p-5 border flex items-center justify-between gap-3 transition-all ${
                   playing
-                    ? 'bg-[#D4AF37]/15 border-[#D4AF37]'
-                    : 'bg-[#101016]/85 border-white/10 hover:border-[#D4AF37]/50'
+                    ? 'bg-[#E3A736]/15 border-[#E3A736]'
+                    : 'bg-[#0E2C2D]/85 border-white/10 hover:border-[#E3A736]/50'
                 }`}
               >
                 <div className="min-w-0 space-y-1">
-                  <div className="text-[11px] text-[#D4AF37] flex items-center gap-1.5">
+                  <div className="text-[11px] text-[#E3A736] flex items-center gap-1.5">
                     <Radio className="w-3.5 h-3.5" />
                     <span>{playing ? (isAr ? 'يبث الآن' : 'Playing') : isAr ? 'بث مباشر' : 'Live Audio'}</span>
                   </div>
-                  <h3 className="text-sm font-semibold text-[#F5EFE0] truncate">
+                  <h3 className="text-sm font-semibold text-[#F8EEDB] truncate">
                     {isAr ? radio.nameAr : radio.nameEn}
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => toggleRadio(radio)}
-                  className="w-10 h-10 rounded-full bg-[#D4AF37] text-[#070709] flex items-center justify-center shrink-0"
+                  className="w-10 h-10 rounded-full bg-[#E3A736] text-[#071A1B] flex items-center justify-center shrink-0"
                   aria-label={playing ? 'Pause radio' : 'Play radio'}
                 >
-                  {playing ? <Pause className="w-4 h-4 fill-[#070709]" /> : <Play className="w-4 h-4 fill-[#070709]" />}
+                  {playing ? <Pause className="w-4 h-4 fill-[#071A1B]" /> : <Play className="w-4 h-4 fill-[#071A1B]" />}
                 </button>
               </div>
             );

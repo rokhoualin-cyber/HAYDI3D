@@ -64,7 +64,7 @@ export const PlatformHubModal: React.FC<PlatformHubModalProps> = ({
       : null);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#070709]/95 backdrop-blur-xl flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[#071A1B]/95 backdrop-blur-xl flex flex-col overflow-hidden">
       {/* Clean Full-Viewport Platform Header */}
       <div className="px-5 md:px-10 py-4 border-b border-white/10 bg-[#0B0B10] flex items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-4 min-w-0">
@@ -74,7 +74,7 @@ export const PlatformHubModal: React.FC<PlatformHubModalProps> = ({
             size="lg"
             className="shrink-0"
           />
-          <span className="hidden sm:inline text-xs font-mono-tabular text-[#ECD279]">
+          <span className="hidden sm:inline text-xs font-mono-tabular text-[#F8CB6B]">
             {matched.totalCount}{' '}
             {isAr
               ? matched.hasExactSubscriptionMatch
@@ -95,9 +95,9 @@ export const PlatformHubModal: React.FC<PlatformHubModalProps> = ({
                 onClose();
                 onPlayMedia(firstPlayable);
               }}
-              className="min-h-[42px] px-4 rounded-xl bg-[#D4AF37] hover:bg-[#ECD279] text-[#070709] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[42px] px-4 rounded-xl bg-[#E3A736] hover:bg-[#F8CB6B] text-[#071A1B] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
             >
-              <Play className="w-3.5 h-3.5 fill-[#070709]" />
+              <Play className="w-3.5 h-3.5 fill-[#071A1B]" />
               <span>{isAr ? 'تشغيل الأول فوراً' : 'Play Now'}</span>
             </button>
           )}
@@ -106,9 +106,9 @@ export const PlatformHubModal: React.FC<PlatformHubModalProps> = ({
             href={service.webUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[42px] px-3.5 rounded-xl bg-[#181820] border border-white/15 hover:border-[#D4AF37] text-xs font-medium text-[#F5EFE0] flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[42px] px-3.5 rounded-xl bg-[#123536] border border-white/15 hover:border-[#E3A736] text-xs font-medium text-[#F8EEDB] flex items-center gap-1.5 whitespace-nowrap"
           >
-            <ExternalLink className="w-3.5 h-3.5 text-[#D4AF37]" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#E3A736]" />
             <span className="hidden sm:inline">{isAr ? 'الرسمي' : 'Official'}</span>
           </a>
 
@@ -117,7 +117,7 @@ export const PlatformHubModal: React.FC<PlatformHubModalProps> = ({
             data-tv-focusable="true"
             onClick={onClose}
             aria-label="Close"
-            className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-xl bg-[#181820] text-[#C7C0B2] hover:text-white"
+            className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-xl bg-[#123536] text-[#D9CDB4] hover:text-white"
           >
             <X className="w-4 h-4" />
           </button>
@@ -128,7 +128,7 @@ export const PlatformHubModal: React.FC<PlatformHubModalProps> = ({
       <div className="flex-1 overflow-y-auto px-5 md:px-10 py-6 space-y-8 max-w-[1440px] w-full mx-auto">
         {matched.channels.length > 0 && (
           <section className="space-y-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#D4AF37]">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#E3A736]">
               <Tv className="w-4 h-4" />
               <span>
                 {isAr
@@ -146,19 +146,19 @@ export const PlatformHubModal: React.FC<PlatformHubModalProps> = ({
                     onClose();
                     onPlayMedia(ch);
                   }}
-                  className="group rounded-xl bg-[#121218] border border-white/10 hover:border-[#D4AF37] p-4 flex items-center justify-between gap-3 text-start transition-all"
+                  className="group rounded-xl bg-[#123536] border border-white/10 hover:border-[#E3A736] p-4 flex items-center justify-between gap-3 text-start transition-all"
                 >
                   <div className="min-w-0">
-                    <div className="text-[11px] font-mono-tabular text-[#D4AF37]">
+                    <div className="text-[11px] font-mono-tabular text-[#E3A736]">
                       CH {String(ch.channelNumber).padStart(2, '0')} · {ch.resolution || 'HD'}
                     </div>
-                    <div className="text-sm font-semibold text-[#F5EFE0] truncate group-hover:text-[#ECD279]">
+                    <div className="text-sm font-semibold text-[#F8EEDB] truncate group-hover:text-[#F8CB6B]">
                       {ch.title}
                     </div>
-                    <div className="text-[11px] text-[#8C8577] truncate">{ch.category}</div>
+                    <div className="text-[11px] text-[#948A72] truncate">{ch.category}</div>
                   </div>
-                  <span className="w-9 h-9 rounded-full bg-[#D4AF37] text-[#070709] flex items-center justify-center shrink-0">
-                    <Play className="w-4 h-4 fill-[#070709]" />
+                  <span className="w-9 h-9 rounded-full bg-[#E3A736] text-[#071A1B] flex items-center justify-center shrink-0">
+                    <Play className="w-4 h-4 fill-[#071A1B]" />
                   </span>
                 </button>
               ))}
@@ -168,7 +168,7 @@ export const PlatformHubModal: React.FC<PlatformHubModalProps> = ({
 
         {matched.movies.length > 0 && (
           <section className="space-y-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#D4AF37]">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#E3A736]">
               <Film className="w-4 h-4" />
               <span>
                 {isAr
@@ -186,7 +186,7 @@ export const PlatformHubModal: React.FC<PlatformHubModalProps> = ({
                     onClose();
                     onPlayMedia(m);
                   }}
-                  className="group rounded-xl bg-[#121218] border border-white/10 hover:border-[#D4AF37] overflow-hidden text-start flex flex-col transition-all"
+                  className="group rounded-xl bg-[#123536] border border-white/10 hover:border-[#E3A736] overflow-hidden text-start flex flex-col transition-all"
                 >
                   <div className="aspect-[3/4] bg-[#191922] relative overflow-hidden">
                     {m.posterUrl ? (
@@ -198,20 +198,20 @@ export const PlatformHubModal: React.FC<PlatformHubModalProps> = ({
                       />
                     ) : (
                       <div className="w-full h-full p-4 flex flex-col justify-between bg-gradient-to-br from-[#20202C] to-[#0B0B10]">
-                        <Film className="w-5 h-5 text-[#D4AF37]" />
-                        <span className="font-display text-lg text-[#F5EFE0] leading-tight">
+                        <Film className="w-5 h-5 text-[#E3A736]" />
+                        <span className="font-display text-lg text-[#F8EEDB] leading-tight">
                           {m.title}
                         </span>
                       </div>
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                    <div className="absolute bottom-2.5 end-2.5 w-8 h-8 rounded-full bg-[#D4AF37] text-[#070709] flex items-center justify-center">
-                      <Play className="w-3.5 h-3.5 fill-[#070709]" />
+                    <div className="absolute bottom-2.5 end-2.5 w-8 h-8 rounded-full bg-[#E3A736] text-[#071A1B] flex items-center justify-center">
+                      <Play className="w-3.5 h-3.5 fill-[#071A1B]" />
                     </div>
                   </div>
                   <div className="p-3">
-                    <div className="text-xs font-semibold text-[#F5EFE0] truncate">{m.title}</div>
-                    <div className="text-[11px] text-[#8C8577] truncate">
+                    <div className="text-xs font-semibold text-[#F8EEDB] truncate">{m.title}</div>
+                    <div className="text-[11px] text-[#948A72] truncate">
                       {m.year} · {m.category}
                     </div>
                   </div>
@@ -223,7 +223,7 @@ export const PlatformHubModal: React.FC<PlatformHubModalProps> = ({
 
         {matched.series.length > 0 && (
           <section className="space-y-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#D4AF37]">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#E3A736]">
               <Layers className="w-4 h-4" />
               <span>
                 {isAr
@@ -251,17 +251,17 @@ export const PlatformHubModal: React.FC<PlatformHubModalProps> = ({
                       });
                     }
                   }}
-                  className="rounded-xl bg-[#121218] border border-white/10 hover:border-[#D4AF37] p-4 flex items-center justify-between gap-3 text-start transition-all"
+                  className="rounded-xl bg-[#123536] border border-white/10 hover:border-[#E3A736] p-4 flex items-center justify-between gap-3 text-start transition-all"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#F5EFE0] truncate">{s.title}</div>
-                    <div className="text-xs text-[#8C8577]">
+                    <div className="text-sm font-semibold text-[#F8EEDB] truncate">{s.title}</div>
+                    <div className="text-xs text-[#948A72]">
                       {s.category} · {s.episodes.length}{' '}
                       {isAr ? 'حلقات' : 'episodes'}
                     </div>
                   </div>
-                  <span className="w-8 h-8 rounded-full bg-[#D4AF37] text-[#070709] flex items-center justify-center shrink-0">
-                    <Play className="w-3.5 h-3.5 fill-[#070709]" />
+                  <span className="w-8 h-8 rounded-full bg-[#E3A736] text-[#071A1B] flex items-center justify-center shrink-0">
+                    <Play className="w-3.5 h-3.5 fill-[#071A1B]" />
                   </span>
                 </button>
               ))}

@@ -609,7 +609,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen text-[#F5EFE0] relative">
+    <div className="min-h-screen text-[#F8EEDB] relative">
       {/* 60 Rotating 3D Backgrounds & 5 Animated 3D Backgrounds per Section */}
       <Dynamic3DBackground background={currentBackground} />
 
@@ -648,8 +648,8 @@ export default function App() {
                   }}
                   className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                     active
-                      ? 'bg-[#D4AF37]/25 border border-[#D4AF37]/70 text-[#ECD279] backdrop-blur-md'
-                      : 'text-[#D6CFC2] hover:text-[#FFF8E7] hover:bg-white/10 border border-transparent'
+                      ? 'bg-[#E3A736]/25 border border-[#E3A736]/70 text-[#F8CB6B] backdrop-blur-md'
+                      : 'text-[#E3D8C2] hover:text-[#FFF3DC] hover:bg-white/10 border border-transparent'
                   }`}
                 >
                   {getNavLabel(tab, settings.language)}
@@ -680,7 +680,7 @@ export default function App() {
                   }}
                   className={`w-2.5 h-2.5 rounded-full transition-all ${
                     active
-                      ? 'bg-[#ECD279] scale-125 shadow-[0_0_10px_#D4AF37]'
+                      ? 'bg-[#F8CB6B] scale-125 shadow-[0_0_10px_#E3A736]'
                       : 'bg-white/30 hover:bg-white/65'
                   }`}
                 />
@@ -697,7 +697,7 @@ export default function App() {
                   ? `التالي من 60 خلفية (${globalBgIndex + 1}/60)`
                   : `Next of 60 backdrops (${globalBgIndex + 1}/60)`
               }
-              className="ms-1 px-2 py-0.5 rounded-md bg-black/35 hover:bg-black/55 border border-white/15 text-[10px] font-mono-tabular text-[#ECD279] backdrop-blur-sm"
+              className="ms-1 px-2 py-0.5 rounded-md bg-black/35 hover:bg-black/55 border border-white/15 text-[10px] font-mono-tabular text-[#F8CB6B] backdrop-blur-sm"
             >
               {globalBgIndex + 1}/60
             </button>
@@ -903,9 +903,9 @@ export default function App() {
       </main>
 
       {channelDigits && (
-        <div className="fixed top-20 right-6 z-50 px-5 py-3 rounded-xl bg-[#101015]/95 border border-[#D4AF37] shadow-2xl">
-          <div className="text-[10px] text-[#9B9588]">Tune Channel</div>
-          <div className="font-mono-tabular text-3xl font-semibold text-[#ECD279]">
+        <div className="fixed top-20 right-6 z-50 px-5 py-3 rounded-xl bg-[#0E2C2D]/95 border border-[#E3A736] shadow-2xl">
+          <div className="text-[10px] text-[#A99C82]">Tune Channel</div>
+          <div className="font-mono-tabular text-3xl font-semibold text-[#F8CB6B]">
             {channelDigits}
           </div>
         </div>

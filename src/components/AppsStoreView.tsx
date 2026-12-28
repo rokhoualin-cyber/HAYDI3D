@@ -69,7 +69,7 @@ export const AppsStoreView: React.FC<AppsStoreViewProps> = ({
   return (
     <div className="space-y-8 pb-24 md:pb-16">
       <div className="border-b border-white/10 pb-6 space-y-2">
-        <div className="flex items-center gap-2 text-xs font-medium text-[#D4AF37]">
+        <div className="flex items-center gap-2 text-xs font-medium text-[#E3A736]">
           <Grid2x2 className="w-4 h-4" />
           <span>
             {isAr
@@ -77,10 +77,10 @@ export const AppsStoreView: React.FC<AppsStoreViewProps> = ({
               : 'Official Streaming Platforms Hub'}
           </span>
         </div>
-        <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F5EFE0]">
+        <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F8EEDB]">
           {isAr ? 'منصات المشاهدة الرسمية' : 'Streaming Platforms'}
         </h1>
-        <p className="text-sm text-[#9B9588] max-w-3xl">
+        <p className="text-sm text-[#A99C82] max-w-3xl">
           {isAr
             ? 'اضغط على شعار أي منصة للوصول إلى القنوات المطابقة من اشتراكك أو فتح التطبيق/الموقع الرسمي مباشرة. لا يتم تجاوز أي حماية أو تخزين كلمات مرور.'
             : 'Tap any logo to browse matched items from your library or launch the official website/app directly. Subscriptions and DRM remain on each official service.'}
@@ -96,8 +96,8 @@ export const AppsStoreView: React.FC<AppsStoreViewProps> = ({
             onClick={() => setCat(c)}
             className={`min-h-[40px] px-4 rounded-lg text-xs font-medium whitespace-nowrap ${
               cat === c
-                ? 'bg-[#D4AF37] text-[#070709] font-semibold'
-                : 'bg-[#111116] border border-white/10 text-[#C7C0B2] hover:border-[#D4AF37]/40'
+                ? 'bg-[#E3A736] text-[#071A1B] font-semibold'
+                : 'bg-[#0E2C2D] border border-white/10 text-[#D9CDB4] hover:border-[#E3A736]/40'
             }`}
           >
             {c === 'All'
@@ -114,7 +114,7 @@ export const AppsStoreView: React.FC<AppsStoreViewProps> = ({
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-2xl bg-[#101015] border border-white/10 p-10 text-center text-sm text-[#9B9588]">
+        <div className="rounded-2xl bg-[#0E2C2D] border border-white/10 p-10 text-center text-sm text-[#A99C82]">
           {isAr
             ? 'لم تضف أي منصة إلى المفضلة بعد. اضغط رمز القلب بجانب أي منصة.'
             : 'No favorite platforms saved yet. Tap the heart icon on any platform.'}
@@ -135,7 +135,7 @@ export const AppsStoreView: React.FC<AppsStoreViewProps> = ({
             return (
               <div
                 key={service.id}
-                className="group rounded-2xl bg-[#101016]/85 border border-white/10 hover:border-[#D4AF37]/60 p-5 flex flex-col justify-between gap-4 transition-all"
+                className="group rounded-2xl bg-[#0E2C2D]/85 border border-white/10 hover:border-[#E3A736]/60 p-5 flex flex-col justify-between gap-4 transition-all"
               >
                 <div className="flex items-start justify-between gap-2">
                   <button
@@ -156,15 +156,15 @@ export const AppsStoreView: React.FC<AppsStoreViewProps> = ({
                     type="button"
                     onClick={() => toggleFavPlatform(service.id)}
                     aria-label={`Favorite ${service.name}`}
-                    className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-[#8C8577] hover:text-[#D4AF37] shrink-0"
+                    className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-[#948A72] hover:text-[#E3A736] shrink-0"
                   >
-                    <Heart className={`w-4 h-4 ${isFav ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`} />
+                    <Heart className={`w-4 h-4 ${isFav ? 'fill-[#E3A736] text-[#E3A736]' : ''}`} />
                   </button>
                 </div>
 
                 <div className="space-y-1 text-center">
-                  <div className="text-xs text-[#C7C0B2]">{service.subtitle}</div>
-                  <div className="text-[11px] font-mono-tabular text-[#D4AF37]">
+                  <div className="text-xs text-[#D9CDB4]">{service.subtitle}</div>
+                  <div className="text-[11px] font-mono-tabular text-[#E3A736]">
                     {count}{' '}
                     {isAr ? 'عنصر مطابق من مكتبتك' : 'matched library items'}
                   </div>
@@ -175,7 +175,7 @@ export const AppsStoreView: React.FC<AppsStoreViewProps> = ({
                     type="button"
                     data-tv-focusable="true"
                     onClick={() => onOpenPlatform(service)}
-                    className="flex-1 min-h-[38px] rounded-lg bg-[#D4AF37]/20 hover:bg-[#D4AF37] border border-[#D4AF37]/40 text-[#ECD279] hover:text-[#070709] text-xs font-semibold transition-colors"
+                    className="flex-1 min-h-[38px] rounded-lg bg-[#E3A736]/20 hover:bg-[#E3A736] border border-[#E3A736]/40 text-[#F8CB6B] hover:text-[#071A1B] text-xs font-semibold transition-colors"
                   >
                     {isAr ? 'فتح داخل المكتبة' : 'Open Hub'}
                   </button>
@@ -183,10 +183,10 @@ export const AppsStoreView: React.FC<AppsStoreViewProps> = ({
                     href={service.webUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[38px] px-3 rounded-lg bg-[#181820] hover:border-[#D4AF37]/60 border border-white/10 text-xs text-[#E5DEC9] flex items-center gap-1.5 whitespace-nowrap"
+                    className="min-h-[38px] px-3 rounded-lg bg-[#123536] hover:border-[#E3A736]/60 border border-white/10 text-xs text-[#EFE2C8] flex items-center gap-1.5 whitespace-nowrap"
                     title={isAr ? 'فتح الموقع/التطبيق الرسمي' : 'Open official website/app'}
                   >
-                    <ExternalLink className="w-3.5 h-3.5 text-[#D4AF37]" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[#E3A736]" />
                     <span>{isAr ? 'الرسمي' : 'Official'}</span>
                   </a>
                 </div>

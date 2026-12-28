@@ -83,11 +83,11 @@ export const KidsView: React.FC<KidsViewProps> = ({
       {/* Header Banner */}
       <section className="relative overflow-hidden rounded-2xl border border-[#F5C563]/35 bg-[#0D0D14]/65 backdrop-blur-md">
         <div className="p-6 md:p-10 space-y-3 max-w-2xl">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#FFD97D]">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#FFD676]">
             <Sparkles className="w-4 h-4" />
             <span>{isAr ? 'مساحة آمنة للعائلة والأطفال' : 'Safe Family & Kids Zone'}</span>
           </div>
-          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#FFF8E7]">
+          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#FFF3DC]">
             {isAr ? 'عالم الأطفال والكرتون' : 'Kids & Animation World'}
           </h1>
           <p className="text-sm text-[#D6CEBC]">
@@ -100,7 +100,7 @@ export const KidsView: React.FC<KidsViewProps> = ({
 
       {/* Kids Channels */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-lg font-semibold text-[#FFD97D]">
+        <div className="flex items-center gap-2 text-lg font-semibold text-[#FFD676]">
           <Tv className="w-5 h-5" />
           <h2>{isAr ? `قنوات الأطفال (${kidsChannels.length})` : `Kids Channels (${kidsChannels.length})`}</h2>
         </div>
@@ -110,7 +110,7 @@ export const KidsView: React.FC<KidsViewProps> = ({
             return (
               <div
                 key={ch.id}
-                className="group rounded-2xl bg-[#111118]/75 backdrop-blur-md border border-white/10 hover:border-[#FFD97D]/70 p-4 flex flex-col justify-between gap-4 transition-all"
+                className="group rounded-2xl bg-[#0E2C2D]/75 backdrop-blur-md border border-white/10 hover:border-[#FFD676]/70 p-4 flex flex-col justify-between gap-4 transition-all"
               >
                 <div className="flex items-start justify-between gap-2">
                   <button
@@ -119,21 +119,21 @@ export const KidsView: React.FC<KidsViewProps> = ({
                     onClick={() => onPlayMedia(ch)}
                     className="text-start flex-1 min-w-0 space-y-1"
                   >
-                    <div className="text-[11px] font-mono-tabular text-[#FFD97D]">
+                    <div className="text-[11px] font-mono-tabular text-[#FFD676]">
                       CH {String(ch.channelNumber).padStart(2, '0')} · {ch.resolution || 'HD'}
                     </div>
-                    <h3 className="text-base font-semibold text-[#FFF8E7] truncate group-hover:text-[#FFD97D]">
+                    <h3 className="text-base font-semibold text-[#FFF3DC] truncate group-hover:text-[#FFD676]">
                       {ch.title}
                     </h3>
-                    <p className="text-xs text-[#B5AEA0] truncate">{ch.programNow}</p>
+                    <p className="text-xs text-[#C9BCA2] truncate">{ch.programNow}</p>
                   </button>
                   <button
                     type="button"
                     onClick={() => onToggleFavorite(ch.id)}
                     aria-label={`Favorite ${ch.title}`}
-                    className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#9B9588] hover:text-[#FFD97D]"
+                    className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#A99C82] hover:text-[#FFD676]"
                   >
-                    <Heart className={`w-4 h-4 ${fav ? 'fill-[#FFD97D] text-[#FFD97D]' : ''}`} />
+                    <Heart className={`w-4 h-4 ${fav ? 'fill-[#FFD676] text-[#FFD676]' : ''}`} />
                   </button>
                 </div>
 
@@ -141,7 +141,7 @@ export const KidsView: React.FC<KidsViewProps> = ({
                   type="button"
                   data-tv-focusable="true"
                   onClick={() => onPlayMedia(ch)}
-                  className="w-full min-h-[40px] rounded-xl bg-[#FFD97D]/15 hover:bg-[#FFD97D] text-[#FFD97D] hover:text-[#070709] text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+                  className="w-full min-h-[40px] rounded-xl bg-[#FFD676]/15 hover:bg-[#FFD676] text-[#FFD676] hover:text-[#071A1B] text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>{isAr ? 'مشاهدة الآن' : 'Watch Now'}</span>
@@ -154,7 +154,7 @@ export const KidsView: React.FC<KidsViewProps> = ({
 
       {/* Kids Movies */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-lg font-semibold text-[#FFD97D]">
+        <div className="flex items-center gap-2 text-lg font-semibold text-[#FFD676]">
           <Film className="w-5 h-5" />
           <h2>{isAr ? `أفلام الأنيميشن والعائلة (${kidsMovies.length})` : `Family & Animation Movies (${kidsMovies.length})`}</h2>
         </div>
@@ -165,7 +165,7 @@ export const KidsView: React.FC<KidsViewProps> = ({
               type="button"
               data-tv-focusable="true"
               onClick={() => onPlayMedia(m)}
-              className="group rounded-2xl bg-[#111118]/75 backdrop-blur-md border border-white/10 hover:border-[#FFD97D]/70 overflow-hidden text-start flex flex-col transition-all"
+              className="group rounded-2xl bg-[#0E2C2D]/75 backdrop-blur-md border border-white/10 hover:border-[#FFD676]/70 overflow-hidden text-start flex flex-col transition-all"
             >
               <div className="aspect-[3/4] relative bg-[#151520] overflow-hidden">
                 {m.posterUrl ? (
@@ -177,18 +177,18 @@ export const KidsView: React.FC<KidsViewProps> = ({
                   />
                 ) : (
                   <div className="w-full h-full p-4 flex flex-col justify-between bg-gradient-to-br from-[#231F36] to-[#0B0B14]">
-                    <Sparkles className="w-6 h-6 text-[#FFD97D]" />
-                    <span className="font-display text-xl text-[#FFF8E7]">{m.title}</span>
+                    <Sparkles className="w-6 h-6 text-[#FFD676]" />
+                    <span className="font-display text-xl text-[#FFF3DC]">{m.title}</span>
                   </div>
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                <span className="absolute bottom-3 end-3 w-8 h-8 rounded-full bg-[#FFD97D] text-[#070709] flex items-center justify-center">
-                  <Play className="w-3.5 h-3.5 fill-[#070709]" />
+                <span className="absolute bottom-3 end-3 w-8 h-8 rounded-full bg-[#FFD676] text-[#071A1B] flex items-center justify-center">
+                  <Play className="w-3.5 h-3.5 fill-[#071A1B]" />
                 </span>
               </div>
               <div className="p-3">
-                <div className="text-xs font-semibold text-[#FFF8E7] truncate">{m.title}</div>
-                <div className="text-[11px] text-[#B5AEA0] truncate">
+                <div className="text-xs font-semibold text-[#FFF3DC] truncate">{m.title}</div>
+                <div className="text-[11px] text-[#C9BCA2] truncate">
                   {m.year} · {m.category}
                 </div>
               </div>
@@ -200,7 +200,7 @@ export const KidsView: React.FC<KidsViewProps> = ({
       {/* Kids Series */}
       {kidsSeries.length > 0 && (
         <section className="space-y-4">
-          <div className="flex items-center gap-2 text-lg font-semibold text-[#FFD97D]">
+          <div className="flex items-center gap-2 text-lg font-semibold text-[#FFD676]">
             <Layers className="w-5 h-5" />
             <h2>{isAr ? `مسلسلات الكرتون (${kidsSeries.length})` : `Animated Series (${kidsSeries.length})`}</h2>
           </div>
@@ -223,16 +223,16 @@ export const KidsView: React.FC<KidsViewProps> = ({
                     });
                   }
                 }}
-                className="rounded-2xl bg-[#111118]/75 backdrop-blur-md border border-white/10 hover:border-[#FFD97D] p-4 flex items-center justify-between gap-3 text-start transition-all"
+                className="rounded-2xl bg-[#0E2C2D]/75 backdrop-blur-md border border-white/10 hover:border-[#FFD676] p-4 flex items-center justify-between gap-3 text-start transition-all"
               >
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-[#FFF8E7] truncate">{s.title}</div>
-                  <div className="text-xs text-[#B5AEA0]">
+                  <div className="text-sm font-semibold text-[#FFF3DC] truncate">{s.title}</div>
+                  <div className="text-xs text-[#C9BCA2]">
                     {s.category} · {s.episodes.length} {isAr ? 'حلقات' : 'episodes'}
                   </div>
                 </div>
-                <span className="w-9 h-9 rounded-full bg-[#FFD97D] text-[#070709] flex items-center justify-center shrink-0">
-                  <Play className="w-4 h-4 fill-[#070709]" />
+                <span className="w-9 h-9 rounded-full bg-[#FFD676] text-[#071A1B] flex items-center justify-center shrink-0">
+                  <Play className="w-4 h-4 fill-[#071A1B]" />
                 </span>
               </button>
             ))}

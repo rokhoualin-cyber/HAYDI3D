@@ -422,13 +422,13 @@ export const SportsView: React.FC<SportsViewProps> = ({
   return (
     <div className="space-y-8 pb-24 md:pb-16">
       {/* Header Banner */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#10B981]/35 bg-[#0A1311]/75 backdrop-blur-md p-6 md:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <section className="relative overflow-hidden rounded-2xl border border-[#2FA79B]/35 bg-[#0A1311]/75 backdrop-blur-md p-6 md:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-2.5 max-w-2xl">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#34D399]">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#4FC3B6]">
             <Trophy className="w-4 h-4" />
             <span>HAYDI3D SPORT</span>
           </div>
-          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F5EFE0]">
+          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F8EEDB]">
             {isAr ? 'عالم الرياضة والمباريات' : 'Sports, Standings & News'}
           </h1>
           <p className="text-sm text-[#C3D3CC]">
@@ -440,13 +440,13 @@ export const SportsView: React.FC<SportsViewProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full sm:w-56">
-            <Search className="w-3.5 h-3.5 text-[#34D399] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#4FC3B6] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={isAr ? 'ابحث عن نادي أو خبر...' : 'Search club or news...'}
-              className="w-full min-h-[40px] ps-9 pe-3 rounded-xl bg-black/40 border border-white/15 focus:border-[#34D399] focus:outline-none text-xs text-[#F5EFE0]"
+              className="w-full min-h-[40px] ps-9 pe-3 rounded-xl bg-black/40 border border-white/15 focus:border-[#4FC3B6] focus:outline-none text-xs text-[#F8EEDB]"
             />
           </div>
           <button
@@ -458,7 +458,7 @@ export const SportsView: React.FC<SportsViewProps> = ({
               else loadNews();
             }}
             disabled={loading}
-            className="min-h-[40px] px-4 rounded-xl bg-[#10B981]/20 border border-[#10B981]/45 hover:bg-[#10B981]/30 text-xs font-semibold text-[#6EE7B7] flex items-center gap-2 whitespace-nowrap"
+            className="min-h-[40px] px-4 rounded-xl bg-[#2FA79B]/20 border border-[#2FA79B]/45 hover:bg-[#2FA79B]/30 text-xs font-semibold text-[#6EE7B7] flex items-center gap-2 whitespace-nowrap"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>{isAr ? 'تحديث' : 'Refresh'}</span>
@@ -468,15 +468,15 @@ export const SportsView: React.FC<SportsViewProps> = ({
 
       {/* Active Match Alert Banner */}
       {alertBanner && (
-        <div className="rounded-xl bg-[#D4AF37]/20 border border-[#D4AF37] px-4 py-3 flex items-center justify-between gap-3 text-xs text-[#FFF3C4]">
+        <div className="rounded-xl bg-[#E3A736]/20 border border-[#E3A736] px-4 py-3 flex items-center justify-between gap-3 text-xs text-[#FFF3C4]">
           <div className="flex items-center gap-2 font-semibold">
-            <BellRing className="w-4 h-4 text-[#ECD279] shrink-0" />
+            <BellRing className="w-4 h-4 text-[#F8CB6B] shrink-0" />
             <span>{alertBanner}</span>
           </div>
           <button
             type="button"
             onClick={() => setAlertBanner(null)}
-            className="text-[#ECD279] hover:text-white underline whitespace-nowrap"
+            className="text-[#F8CB6B] hover:text-white underline whitespace-nowrap"
           >
             {isAr ? 'إغلاق' : 'Dismiss'}
           </button>
@@ -485,7 +485,7 @@ export const SportsView: React.FC<SportsViewProps> = ({
 
       {/* Sub-Tabs: Matches / Standings / News */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#111116] border border-white/10">
+        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0E2C2D] border border-white/10">
           {[
             {id: 'matches' as const, labelAr: 'المباريات والنتائج', labelEn: 'Matches & Scores', Icon: Calendar},
             {id: 'standings' as const, labelAr: 'ترتيب الفرق', labelEn: 'Standings', Icon: TableProperties},
@@ -498,8 +498,8 @@ export const SportsView: React.FC<SportsViewProps> = ({
               onClick={() => setSubTab(id)}
               className={`min-h-[38px] px-3.5 rounded-lg text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors ${
                 subTab === id
-                  ? 'bg-[#10B981] text-[#070709] font-semibold'
-                  : 'text-[#C7C0B2] hover:text-white'
+                  ? 'bg-[#2FA79B] text-[#071A1B] font-semibold'
+                  : 'text-[#D9CDB4] hover:text-white'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -527,8 +527,8 @@ export const SportsView: React.FC<SportsViewProps> = ({
               key={league.id}
               className={`inline-flex items-center rounded-xl shrink-0 transition-all ${
                 active
-                  ? 'bg-[#D4AF37] text-[#070709]'
-                  : 'bg-[#101018]/75 border border-white/10 text-[#C7C0B2] hover:border-[#D4AF37]/50'
+                  ? 'bg-[#E3A736] text-[#071A1B]'
+                  : 'bg-[#101018]/75 border border-white/10 text-[#D9CDB4] hover:border-[#E3A736]/50'
               }`}
             >
               <button
@@ -549,8 +549,8 @@ export const SportsView: React.FC<SportsViewProps> = ({
                   className={`w-3.5 h-3.5 ${
                     isFav
                       ? active
-                        ? 'fill-[#070709] text-[#070709]'
-                        : 'fill-[#D4AF37] text-[#D4AF37]'
+                        ? 'fill-[#071A1B] text-[#071A1B]'
+                        : 'fill-[#E3A736] text-[#E3A736]'
                       : 'opacity-45'
                   }`}
                 />
@@ -583,11 +583,11 @@ export const SportsView: React.FC<SportsViewProps> = ({
               ))}
             </div>
           ) : errorMsg ? (
-            <div className="rounded-2xl bg-[#121219]/80 border border-white/10 p-6 text-sm text-[#D6CFC2]">
+            <div className="rounded-2xl bg-[#121219]/80 border border-white/10 p-6 text-sm text-[#E3D8C2]">
               {errorMsg}
             </div>
           ) : filteredMatches.length === 0 ? (
-            <div className="rounded-2xl bg-[#121219]/80 border border-white/10 p-6 text-sm text-[#A39C8E]">
+            <div className="rounded-2xl bg-[#121219]/80 border border-white/10 p-6 text-sm text-[#B7A98B]">
               {isAr ? 'لا توجد مباريات مجدولة حالياً في هذه البطولة.' : 'No matches scheduled right now in this league.'}
             </div>
           ) : (
@@ -601,8 +601,8 @@ export const SportsView: React.FC<SportsViewProps> = ({
                     key={match.id}
                     className={`rounded-2xl bg-[#0E1117]/80 backdrop-blur-md border p-5 space-y-4 transition-all ${
                       homeFav || awayFav
-                        ? 'border-[#D4AF37]/65'
-                        : 'border-white/10 hover:border-[#34D399]/60'
+                        ? 'border-[#E3A736]/65'
+                        : 'border-white/10 hover:border-[#4FC3B6]/60'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -611,8 +611,8 @@ export const SportsView: React.FC<SportsViewProps> = ({
                           match.state === 'in'
                             ? 'text-red-400'
                             : match.state === 'post'
-                              ? 'text-[#9B9588]'
-                              : 'text-[#34D399]'
+                              ? 'text-[#A99C82]'
+                              : 'text-[#4FC3B6]'
                         }`}
                       >
                         {match.state === 'in' && (
@@ -632,7 +632,7 @@ export const SportsView: React.FC<SportsViewProps> = ({
                       </span>
 
                       <div className="flex items-center gap-2">
-                        <span className="font-mono-tabular text-[#B5AEA0] flex items-center gap-1">
+                        <span className="font-mono-tabular text-[#C9BCA2] flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {formatLocalKickoff(match.kickoffIso)}
                         </span>
@@ -641,7 +641,7 @@ export const SportsView: React.FC<SportsViewProps> = ({
                             type="button"
                             onClick={() => toggleReminder(match.id)}
                             title={isAr ? 'تنبيه قبل المباراة' : 'Match reminder'}
-                            className={`p-1 rounded-md ${reminded ? 'text-[#ECD279]' : 'text-[#8C8577] hover:text-white'}`}
+                            className={`p-1 rounded-md ${reminded ? 'text-[#F8CB6B]' : 'text-[#948A72] hover:text-white'}`}
                           >
                             {reminded ? <BellRing className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
                           </button>
@@ -663,12 +663,12 @@ export const SportsView: React.FC<SportsViewProps> = ({
                             {match.homeTeam.slice(0, 2)}
                           </div>
                         )}
-                        <span className={`text-xs font-semibold truncate w-full ${homeFav ? 'text-[#ECD279]' : 'text-[#F5EFE0]'}`}>
+                        <span className={`text-xs font-semibold truncate w-full ${homeFav ? 'text-[#F8CB6B]' : 'text-[#F8EEDB]'}`}>
                           {homeFav ? '★ ' : ''}{match.homeTeam}
                         </span>
                       </button>
 
-                      <div className="px-3 py-1.5 rounded-xl bg-[#07080B]/80 border border-white/10 font-mono-tabular text-xl font-bold text-[#ECD279] tracking-wider whitespace-nowrap">
+                      <div className="px-3 py-1.5 rounded-xl bg-[#07080B]/80 border border-white/10 font-mono-tabular text-xl font-bold text-[#F8CB6B] tracking-wider whitespace-nowrap">
                         {match.state === 'pre' ? 'VS' : `${match.homeScore} - ${match.awayScore}`}
                       </div>
 
@@ -686,7 +686,7 @@ export const SportsView: React.FC<SportsViewProps> = ({
                               {match.awayTeam.slice(0, 2)}
                             </div>
                           )}
-                          <span className={`text-xs font-semibold truncate w-full ${awayFav ? 'text-[#ECD279]' : 'text-[#F5EFE0]'}`}>
+                          <span className={`text-xs font-semibold truncate w-full ${awayFav ? 'text-[#F8CB6B]' : 'text-[#F8EEDB]'}`}>
                             {awayFav ? '★ ' : ''}{match.awayTeam}
                           </span>
                         </button>
@@ -696,7 +696,7 @@ export const SportsView: React.FC<SportsViewProps> = ({
                     </div>
 
                     {match.venue && (
-                      <div className="text-[11px] text-[#8C8577] text-center truncate pt-2 border-t border-white/5">
+                      <div className="text-[11px] text-[#948A72] text-center truncate pt-2 border-t border-white/5">
                         {match.venue}
                       </div>
                     )}
@@ -712,17 +712,17 @@ export const SportsView: React.FC<SportsViewProps> = ({
       {subTab === 'standings' && (
         <section className="rounded-2xl bg-[#0E1117]/85 border border-white/10 overflow-hidden">
           {!activeLeague.hasStandings ? (
-            <div className="p-8 text-center text-sm text-[#9B9588]">
+            <div className="p-8 text-center text-sm text-[#A99C82]">
               {isAr
                 ? 'جدول الترتيب متاح للبطولات التي تدعم الترتيب المباشر (الدوريات الأوروبية، إفريقيا، NBA).'
                 : 'Standings table is available for league-format competitions.'}
             </div>
           ) : loading ? (
-            <div className="p-8 text-center text-sm text-[#9B9588]">
+            <div className="p-8 text-center text-sm text-[#A99C82]">
               {isAr ? 'جارٍ تحميل ترتيب الفرق...' : 'Loading standings...'}
             </div>
           ) : filteredStandings.length === 0 ? (
-            <div className="p-8 text-center text-sm text-[#9B9588]">
+            <div className="p-8 text-center text-sm text-[#A99C82]">
               {errorMsg || (isAr ? 'لا توجد بيانات ترتيب متاحة حالياً.' : 'No standings data available.')}
             </div>
           ) : (
@@ -736,7 +736,7 @@ export const SportsView: React.FC<SportsViewProps> = ({
                     <th className="py-3 px-3 text-center">{isAr ? 'فوز' : 'W'}</th>
                     <th className="py-3 px-3 text-center">{isAr ? 'تعادل' : 'D'}</th>
                     <th className="py-3 px-3 text-center">{isAr ? 'خسارة' : 'L'}</th>
-                    <th className="py-3 px-4 text-center text-[#ECD279]">{isAr ? 'نقاط' : 'PTS'}</th>
+                    <th className="py-3 px-4 text-center text-[#F8CB6B]">{isAr ? 'نقاط' : 'PTS'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
@@ -745,14 +745,14 @@ export const SportsView: React.FC<SportsViewProps> = ({
                     return (
                       <tr
                         key={`${row.rank}-${row.team}`}
-                        className={isFav ? 'bg-[#D4AF37]/10' : 'hover:bg-white/5'}
+                        className={isFav ? 'bg-[#E3A736]/10' : 'hover:bg-white/5'}
                       >
-                        <td className="py-2.5 px-4 font-mono-tabular text-[#D4AF37]">{row.rank}</td>
+                        <td className="py-2.5 px-4 font-mono-tabular text-[#E3A736]">{row.rank}</td>
                         <td className="py-2.5 px-4">
                           <button
                             type="button"
                             onClick={() => toggleFavTeam(row.team)}
-                            className="flex items-center gap-2.5 text-start font-medium text-[#F5EFE0]"
+                            className="flex items-center gap-2.5 text-start font-medium text-[#F8EEDB]"
                           >
                             {row.logo && (
                               <img src={row.logo} alt={row.team} referrerPolicy="no-referrer" className="w-5 h-5 object-contain" />
@@ -760,11 +760,11 @@ export const SportsView: React.FC<SportsViewProps> = ({
                             <span>{isFav ? '★ ' : ''}{row.team}</span>
                           </button>
                         </td>
-                        <td className="py-2.5 px-3 text-center font-mono-tabular text-[#C7C0B2]">{row.played}</td>
+                        <td className="py-2.5 px-3 text-center font-mono-tabular text-[#D9CDB4]">{row.played}</td>
                         <td className="py-2.5 px-3 text-center font-mono-tabular text-emerald-400">{row.wins}</td>
-                        <td className="py-2.5 px-3 text-center font-mono-tabular text-[#A39C8E]">{row.draws}</td>
+                        <td className="py-2.5 px-3 text-center font-mono-tabular text-[#B7A98B]">{row.draws}</td>
                         <td className="py-2.5 px-3 text-center font-mono-tabular text-rose-400">{row.losses}</td>
-                        <td className="py-2.5 px-4 text-center font-mono-tabular font-bold text-[#ECD279]">{row.points}</td>
+                        <td className="py-2.5 px-4 text-center font-mono-tabular font-bold text-[#F8CB6B]">{row.points}</td>
                       </tr>
                     );
                   })}
@@ -785,7 +785,7 @@ export const SportsView: React.FC<SportsViewProps> = ({
               ))}
             </div>
           ) : filteredNews.length === 0 ? (
-            <div className="rounded-2xl bg-[#121219]/80 border border-white/10 p-6 text-sm text-[#A39C8E]">
+            <div className="rounded-2xl bg-[#121219]/80 border border-white/10 p-6 text-sm text-[#B7A98B]">
               {errorMsg || (isAr ? 'لا توجد أخبار متاحة حالياً.' : 'No news articles available.')}
             </div>
           ) : (
@@ -806,17 +806,17 @@ export const SportsView: React.FC<SportsViewProps> = ({
                   )}
                   <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                     <div className="space-y-1.5">
-                      <h3 className="text-sm font-semibold text-[#F5EFE0] leading-snug">
+                      <h3 className="text-sm font-semibold text-[#F8EEDB] leading-snug">
                         {item.headline}
                       </h3>
-                      <p className="text-xs text-[#9B9588] line-clamp-2">{item.description}</p>
+                      <p className="text-xs text-[#A99C82] line-clamp-2">{item.description}</p>
                     </div>
                     {item.link && (
                       <a
                         href={item.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-medium text-[#34D399] hover:text-[#6EE7B7] inline-flex items-center gap-1"
+                        className="text-xs font-medium text-[#4FC3B6] hover:text-[#6EE7B7] inline-flex items-center gap-1"
                       >
                         <span>{isAr ? 'قراءة الخبر الرسمي' : 'Read Official Article'}</span>
                         <ExternalLink className="w-3 h-3" />
@@ -832,7 +832,7 @@ export const SportsView: React.FC<SportsViewProps> = ({
 
       {/* Sports Live Channels */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-lg font-semibold text-[#34D399]">
+        <div className="flex items-center gap-2 text-lg font-semibold text-[#4FC3B6]">
           <Tv className="w-5 h-5" />
           <h2>
             {isAr
@@ -846,7 +846,7 @@ export const SportsView: React.FC<SportsViewProps> = ({
             return (
               <div
                 key={ch.id}
-                className="group rounded-2xl bg-[#0E1117]/75 backdrop-blur-md border border-white/10 hover:border-[#34D399]/70 p-4 flex flex-col justify-between gap-4 transition-all"
+                className="group rounded-2xl bg-[#0E1117]/75 backdrop-blur-md border border-white/10 hover:border-[#4FC3B6]/70 p-4 flex flex-col justify-between gap-4 transition-all"
               >
                 <div className="flex items-start justify-between gap-2">
                   <button
@@ -855,10 +855,10 @@ export const SportsView: React.FC<SportsViewProps> = ({
                     onClick={() => onPlayMedia(ch)}
                     className="text-start flex-1 min-w-0 space-y-1"
                   >
-                    <div className="text-[11px] font-mono-tabular text-[#34D399]">
+                    <div className="text-[11px] font-mono-tabular text-[#4FC3B6]">
                       CH {String(ch.channelNumber).padStart(2, '0')} · {ch.resolution || 'HD'}
                     </div>
-                    <h3 className="text-base font-semibold text-[#F5EFE0] truncate group-hover:text-[#6EE7B7]">
+                    <h3 className="text-base font-semibold text-[#F8EEDB] truncate group-hover:text-[#6EE7B7]">
                       {ch.title}
                     </h3>
                     <p className="text-xs text-[#9AA6B8] truncate">{ch.programNow}</p>
@@ -867,9 +867,9 @@ export const SportsView: React.FC<SportsViewProps> = ({
                     type="button"
                     onClick={() => onToggleFavorite(ch.id)}
                     aria-label={`Favorite ${ch.title}`}
-                    className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#9AA6B8] hover:text-[#34D399]"
+                    className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#9AA6B8] hover:text-[#4FC3B6]"
                   >
-                    <Heart className={`w-4 h-4 ${fav ? 'fill-[#34D399] text-[#34D399]' : ''}`} />
+                    <Heart className={`w-4 h-4 ${fav ? 'fill-[#4FC3B6] text-[#4FC3B6]' : ''}`} />
                   </button>
                 </div>
 
@@ -877,7 +877,7 @@ export const SportsView: React.FC<SportsViewProps> = ({
                   type="button"
                   data-tv-focusable="true"
                   onClick={() => onPlayMedia(ch)}
-                  className="w-full min-h-[40px] rounded-xl bg-[#10B981]/15 hover:bg-[#10B981] text-[#6EE7B7] hover:text-[#070709] text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+                  className="w-full min-h-[40px] rounded-xl bg-[#2FA79B]/15 hover:bg-[#2FA79B] text-[#6EE7B7] hover:text-[#071A1B] text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>{isAr ? 'مشاهدة القناة' : 'Watch Channel'}</span>

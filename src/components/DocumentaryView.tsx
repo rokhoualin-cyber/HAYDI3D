@@ -82,11 +82,11 @@ export const DocumentaryView: React.FC<DocumentaryViewProps> = ({
       {/* Header Banner */}
       <section className="relative overflow-hidden rounded-2xl border border-[#38BDF8]/30 bg-[#0B0F17]/65 backdrop-blur-md">
         <div className="p-6 md:p-10 space-y-3 max-w-2xl">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#7DD3FC]">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#62C9C3]">
             <Compass className="w-4 h-4" />
             <span>{isAr ? 'العلوم · الطبيعة · الفضاء · التاريخ' : 'Science · Nature · Space · History'}</span>
           </div>
-          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F5EFE0]">
+          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F8EEDB]">
             {isAr ? 'القسم الوثائقي' : 'Documentaries'}
           </h1>
           <p className="text-sm text-[#C3CDD8]">
@@ -99,7 +99,7 @@ export const DocumentaryView: React.FC<DocumentaryViewProps> = ({
 
       {/* Channels */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-lg font-semibold text-[#7DD3FC]">
+        <div className="flex items-center gap-2 text-lg font-semibold text-[#62C9C3]">
           <Tv className="w-5 h-5" />
           <h2>{isAr ? `قنوات وثائقية (${docChannels.length})` : `Documentary Channels (${docChannels.length})`}</h2>
         </div>
@@ -109,7 +109,7 @@ export const DocumentaryView: React.FC<DocumentaryViewProps> = ({
             return (
               <div
                 key={ch.id}
-                className="group rounded-2xl bg-[#0E131D]/75 backdrop-blur-md border border-white/10 hover:border-[#7DD3FC]/70 p-4 flex flex-col justify-between gap-4 transition-all"
+                className="group rounded-2xl bg-[#0E131D]/75 backdrop-blur-md border border-white/10 hover:border-[#62C9C3]/70 p-4 flex flex-col justify-between gap-4 transition-all"
               >
                 <div className="flex items-start justify-between gap-2">
                   <button
@@ -118,10 +118,10 @@ export const DocumentaryView: React.FC<DocumentaryViewProps> = ({
                     onClick={() => onPlayMedia(ch)}
                     className="text-start flex-1 min-w-0 space-y-1"
                   >
-                    <div className="text-[11px] font-mono-tabular text-[#7DD3FC]">
+                    <div className="text-[11px] font-mono-tabular text-[#62C9C3]">
                       CH {String(ch.channelNumber).padStart(2, '0')} · {ch.resolution || 'HD'}
                     </div>
-                    <h3 className="text-base font-semibold text-[#F5EFE0] truncate group-hover:text-[#7DD3FC]">
+                    <h3 className="text-base font-semibold text-[#F8EEDB] truncate group-hover:text-[#62C9C3]">
                       {ch.title}
                     </h3>
                     <p className="text-xs text-[#9AA6B8] truncate">{ch.programNow}</p>
@@ -130,9 +130,9 @@ export const DocumentaryView: React.FC<DocumentaryViewProps> = ({
                     type="button"
                     onClick={() => onToggleFavorite(ch.id)}
                     aria-label={`Favorite ${ch.title}`}
-                    className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#9AA6B8] hover:text-[#7DD3FC]"
+                    className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#9AA6B8] hover:text-[#62C9C3]"
                   >
-                    <Heart className={`w-4 h-4 ${fav ? 'fill-[#7DD3FC] text-[#7DD3FC]' : ''}`} />
+                    <Heart className={`w-4 h-4 ${fav ? 'fill-[#62C9C3] text-[#62C9C3]' : ''}`} />
                   </button>
                 </div>
 
@@ -140,7 +140,7 @@ export const DocumentaryView: React.FC<DocumentaryViewProps> = ({
                   type="button"
                   data-tv-focusable="true"
                   onClick={() => onPlayMedia(ch)}
-                  className="w-full min-h-[40px] rounded-xl bg-[#7DD3FC]/15 hover:bg-[#7DD3FC] text-[#7DD3FC] hover:text-[#070709] text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+                  className="w-full min-h-[40px] rounded-xl bg-[#62C9C3]/15 hover:bg-[#62C9C3] text-[#62C9C3] hover:text-[#071A1B] text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>{isAr ? 'مشاهدة الآن' : 'Watch Now'}</span>
@@ -153,7 +153,7 @@ export const DocumentaryView: React.FC<DocumentaryViewProps> = ({
 
       {/* Films */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-lg font-semibold text-[#7DD3FC]">
+        <div className="flex items-center gap-2 text-lg font-semibold text-[#62C9C3]">
           <Film className="w-5 h-5" />
           <h2>{isAr ? `أفلام وثائقية (${docMovies.length})` : `Documentary Films (${docMovies.length})`}</h2>
         </div>
@@ -164,7 +164,7 @@ export const DocumentaryView: React.FC<DocumentaryViewProps> = ({
               type="button"
               data-tv-focusable="true"
               onClick={() => onPlayMedia(m)}
-              className="group rounded-2xl bg-[#0E131D]/75 backdrop-blur-md border border-white/10 hover:border-[#7DD3FC]/70 overflow-hidden text-start flex flex-col transition-all"
+              className="group rounded-2xl bg-[#0E131D]/75 backdrop-blur-md border border-white/10 hover:border-[#62C9C3]/70 overflow-hidden text-start flex flex-col transition-all"
             >
               <div className="aspect-[3/4] relative bg-[#131926] overflow-hidden">
                 {m.posterUrl ? (
@@ -176,17 +176,17 @@ export const DocumentaryView: React.FC<DocumentaryViewProps> = ({
                   />
                 ) : (
                   <div className="w-full h-full p-4 flex flex-col justify-between bg-gradient-to-br from-[#14253B] to-[#080D16]">
-                    <Compass className="w-6 h-6 text-[#7DD3FC]" />
-                    <span className="font-display text-xl text-[#F5EFE0]">{m.title}</span>
+                    <Compass className="w-6 h-6 text-[#62C9C3]" />
+                    <span className="font-display text-xl text-[#F8EEDB]">{m.title}</span>
                   </div>
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                <span className="absolute bottom-3 end-3 w-8 h-8 rounded-full bg-[#7DD3FC] text-[#070709] flex items-center justify-center">
-                  <Play className="w-3.5 h-3.5 fill-[#070709]" />
+                <span className="absolute bottom-3 end-3 w-8 h-8 rounded-full bg-[#62C9C3] text-[#071A1B] flex items-center justify-center">
+                  <Play className="w-3.5 h-3.5 fill-[#071A1B]" />
                 </span>
               </div>
               <div className="p-3">
-                <div className="text-xs font-semibold text-[#F5EFE0] truncate">{m.title}</div>
+                <div className="text-xs font-semibold text-[#F8EEDB] truncate">{m.title}</div>
                 <div className="text-[11px] text-[#9AA6B8] truncate">
                   {m.year} · {m.category}
                 </div>
@@ -199,7 +199,7 @@ export const DocumentaryView: React.FC<DocumentaryViewProps> = ({
       {/* Series */}
       {docSeries.length > 0 && (
         <section className="space-y-4">
-          <div className="flex items-center gap-2 text-lg font-semibold text-[#7DD3FC]">
+          <div className="flex items-center gap-2 text-lg font-semibold text-[#62C9C3]">
             <Layers className="w-5 h-5" />
             <h2>{isAr ? `سلاسل وثائقية (${docSeries.length})` : `Documentary Series (${docSeries.length})`}</h2>
           </div>
@@ -222,16 +222,16 @@ export const DocumentaryView: React.FC<DocumentaryViewProps> = ({
                     });
                   }
                 }}
-                className="rounded-2xl bg-[#0E131D]/75 backdrop-blur-md border border-white/10 hover:border-[#7DD3FC] p-4 flex items-center justify-between gap-3 text-start transition-all"
+                className="rounded-2xl bg-[#0E131D]/75 backdrop-blur-md border border-white/10 hover:border-[#62C9C3] p-4 flex items-center justify-between gap-3 text-start transition-all"
               >
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-[#F5EFE0] truncate">{s.title}</div>
+                  <div className="text-sm font-semibold text-[#F8EEDB] truncate">{s.title}</div>
                   <div className="text-xs text-[#9AA6B8]">
                     {s.category} · {s.episodes.length} {isAr ? 'حلقات' : 'episodes'}
                   </div>
                 </div>
-                <span className="w-9 h-9 rounded-full bg-[#7DD3FC] text-[#070709] flex items-center justify-center shrink-0">
-                  <Play className="w-4 h-4 fill-[#070709]" />
+                <span className="w-9 h-9 rounded-full bg-[#62C9C3] text-[#071A1B] flex items-center justify-center shrink-0">
+                  <Play className="w-4 h-4 fill-[#071A1B]" />
                 </span>
               </button>
             ))}

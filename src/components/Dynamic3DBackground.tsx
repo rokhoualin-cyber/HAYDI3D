@@ -66,7 +66,7 @@ export const Dynamic3DBackground: React.FC<Dynamic3DBackgroundProps> = ({
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#070709] ${className}`}
+      className={`fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#071A1B] ${className}`}
     >
       {layers.prev && <Layer key={`prev-${layers.prev.id}`} bg={layers.prev} opacity={0} />}
       <Layer key={`curr-${layers.current.id}`} bg={layers.current} opacity={1} />

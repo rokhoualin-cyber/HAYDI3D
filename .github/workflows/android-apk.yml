@@ -1,4 +1,4 @@
-name: Build HAYDI3D Android APK
+﻿name: Build HAYDI3D Android APK
 
 on:
   workflow_dispatch:
@@ -87,6 +87,154 @@ jobs:
                   1
               )
           p.write_text(s)
+          # --- Saffron Court identity: adaptive launcher icons + Android TV banner ---
+          import math, re, struct, zlib
+          def _png(path, w, h, rows):
+              raw = bytearray()
+              for row in rows:
+                  raw.append(0)
+                  for r, g, b, a in row:
+                      raw.extend((int(r), int(g), int(b), int(a)))
+              def chunk(tag, data):
+                  return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xffffffff)
+              png = b"\x89PNG\r\n\x1a\n"
+              png += chunk(b"IHDR", struct.pack("!IIBBBBB", w, h, 8, 6, 0, 0, 0))
+              png += chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+              png += chunk(b"IEND", b"")
+              Path(path).parent.mkdir(parents=True, exist_ok=True)
+              Path(path).write_bytes(png)
+
+          def _in_poly(px, py, pts):
+              inside = False
+              j = len(pts) - 1
+              for i in range(len(pts)):
+                  xi, yi = pts[i]
+                  xj, yj = pts[j]
+                  if ((yi > py) != (yj > py)) and (px < (xj - xi) * (py - yi) / (yj - yi) + xi):
+                      inside = not inside
+                  j = i
+              return inside
+
+          def _medallion(nx, ny):
+              d = math.hypot(nx, ny)
+              ang = math.atan2(ny, nx)
+              col = (7, 26, 27, 255)
+              if 0.78 <= d <= 0.9:
+                  col = (42, 140, 134, 255) if 0.82 <= d <= 0.86 else (227, 166, 54, 255)
+              if d < 0.78:
+                  col = (8, 32, 34, 255)
+                  if d > 0.6:
+                      k = int((ang + math.pi) / (math.pi / 8)) % 2
+                      if k == 0:
+                          col = (184, 50, 63, 255) if d > 0.68 else (31, 111, 107, 255)
+                  s = 0.42
+                  T = (0.0, -s); R = (0.76 * s, -0.5 * s); L = (-0.76 * s, -0.5 * s)
+                  C = (0.0, 0.0); BR = (0.76 * s, 0.5 * s); BL = (-0.76 * s, 0.5 * s); B = (0.0, s)
+                  if _in_poly(nx, ny, [T, R, C, L]):
+                      col = (246, 196, 83, 255)
+                  elif _in_poly(nx, ny, [L, C, B, BL]):
+                      col = (31, 111, 107, 255)
+                  elif _in_poly(nx, ny, [R, BR, B, C]):
+                      col = (184, 50, 63, 255)
+                  if d < 0.05:
+                      col = (255, 231, 168, 255)
+                  elif d < 0.1:
+                      col = (7, 26, 27, 255)
+              return col
+
+          def _render_icon(size, fg=False, rnd=False):
+              rows = []
+              for y in range(size):
+                  row = []
+                  for x in range(size):
+                      acc = [0.0, 0.0, 0.0, 0.0]
+                      for sy in (0.25, 0.75):
+                          for sx in (0.25, 0.75):
+                              nx = ((x + sx) / size) * 2.0 - 1.0
+                              ny = ((y + sy) / size) * 2.0 - 1.0
+                              d = math.hypot(nx, ny)
+                              if fg:
+                                  r, g, b, a = _medallion(nx / 0.62, ny / 0.62) if d <= 0.62 else (0, 0, 0, 0)
+                              else:
+                                  r, g, b, a = _medallion(nx, ny)
+                              if rnd and d > 0.96:
+                                  a = 0
+                              acc[0] += r * a; acc[1] += g * a; acc[2] += b * a; acc[3] += a
+                      a = acc[3] / 4.0
+                      row.append((acc[0] / acc[3], acc[1] / acc[3], acc[2] / acc[3], a) if a > 0 else (0, 0, 0, 0))
+                  rows.append(row)
+              return rows
+
+          res = Path("android/app/src/main/res")
+          for dens, scale in (("mdpi", 1), ("hdpi", 1.5), ("xhdpi", 2), ("xxhdpi", 3), ("xxxhdpi", 4)):
+              dd = res / f"mipmap-{dens}"
+              if not dd.exists():
+                  continue
+              s = int(48 * scale)
+              _png(dd / "ic_launcher.png", s, s, _render_icon(s))
+              _png(dd / "ic_launcher_round.png", s, s, _render_icon(s, rnd=True))
+              fs = int(108 * scale)
+              if (dd / "ic_launcher_foreground.png").exists():
+                  _png(dd / "ic_launcher_foreground.png", fs, fs, _render_icon(fs, fg=True))
+          colors = res / "values" / "colors.xml"
+          if colors.exists():
+              c = colors.read_text()
+              for cname, cval in (("colorPrimary", "#E3A736"), ("colorPrimaryDark", "#071A1B"), ("colorAccent", "#F8CB6B"), ("splashBackground", "#071A1B"), ("ic_launcher_background", "#071A1B")):
+                  if f'name="{cname}"' in c:
+                      c = re.sub(rf'(<color name="{cname}">)[^<]+(</color>)', rf'\g<1>{cval}\g<2>', c)
+                  else:
+                      c = c.replace("</resources>", f'    <color name="{cname}">{cval}</color>\n</resources>')
+              colors.write_text(c)
+
+          GLYPHS = {
+              "H": ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
+              "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+              "Y": ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
+              "D": ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
+              "I": ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
+              "3": ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
+          }
+          def _banner():
+              w, h = 640, 360
+              rows = []
+              for y in range(h):
+                  row = []
+                  for x in range(w):
+                      t = y / h
+                      col = (int(7 + 11 * (1 - t)), int(26 + 27 * (1 - t)), int(27 + 27 * (1 - t)), 255)
+                      gd = math.hypot(x - 150, y - 180) / 640.0
+                      if gd < 0.5:
+                          k = (0.5 - gd) * 1.4
+                          col = (min(255, int(col[0] + 220 * k)), min(255, int(col[1] + 150 * k)), min(255, int(col[2] + 40 * k)), 255)
+                      for ax in range(40, w, 120):
+                          ad = math.hypot((x - ax) / 54.0, (y - 360) / 92.0)
+                          if y > 268 and ad < 1.0:
+                              col = (5, 20, 21, 255)
+                          elif y > 268 and ad < 1.08:
+                              col = (227, 166, 54, 255) if (ax // 120) % 2 == 0 else (42, 140, 134, 255)
+                      if 14 <= x <= 626 and 14 <= y <= 346 and (x < 18 or x > 622 or y < 18 or y > 342):
+                          col = (227, 166, 54, 255)
+                      if math.hypot(x - 150, y - 180) <= 98:
+                          mr, mg, mb, ma = _medallion((x - 150) / 104.0, (y - 180) / 104.0)
+                          col = (mr, mg, mb, 255)
+                      if 286 <= x <= 622 and 118 <= y <= 174:
+                          gi = (x - 286) // 48
+                          gx = ((x - 286) % 48) // 8
+                          gy = (y - 118) // 8
+                          if gi < 7 and 0 <= gy < 7 and gx < 5 and GLYPHS["HAYDI3D"[gi]][gy][gx] == "1":
+                              col = (248, 238, 219, 255)
+                      if 200 <= y <= 210 and 286 <= x <= 566:
+                          col = (248, 203, 107, 255)
+                      if 222 <= y <= 230 and 286 <= x <= 520:
+                          col = (227, 166, 54, 255) if x < 404 else (42, 140, 134, 255)
+                      if 242 <= y <= 248 and 286 <= x <= 470:
+                          col = (184, 50, 63, 255)
+                      row.append(col)
+                  rows.append(row)
+              return rows
+          _png(res / "drawable" / "tv_banner.png", 640, 360, _banner())
+          s2 = p.read_text().replace('android:usesCleartextTraffic="true"', 'android:usesCleartextTraffic="true" android:banner="@drawable/tv_banner"', 1)
+          p.write_text(s2)
           PY
 
       - name: Build debug APK

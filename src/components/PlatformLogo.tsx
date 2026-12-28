@@ -180,7 +180,7 @@ export const PlatformLogo: React.FC<PlatformLogoProps> = ({
             <path d="M 43,10 H 63 C 72,10 76,14 76,20 C 76,24 73,26.8 69,27.6 C 74,28.5 77.5,31.5 77.5,36.2 C 77.5,42.5 72.5,46 63.5,46 H 43 Z M 53.5,17.5 V 24.5 H 61.5 C 64.5,24.5 66,23.2 66,21 C 66,18.8 64.5,17.5 61.5,17.5 Z M 53.5,31.5 V 38.5 H 62.5 C 65.8,38.5 67.5,37.2 67.5,35 C 67.5,32.7 65.8,31.5 62.5,31.5 Z" />
             {/* O with iconic bullseye dot */}
             <circle cx="101" cy="28" r="18.2" />
-            <circle cx="101" cy="28" r="8.2" fill="#070709" />
+            <circle cx="101" cy="28" r="8.2" fill="#071A1B" />
             <circle cx="101" cy="28" r="4.6" fill="#FFFFFF" />
           </g>
           {/* Sleek MAX wordmark */}
@@ -277,21 +277,21 @@ export const PlatformLogo: React.FC<PlatformLogoProps> = ({
           <path
             d="M 18,22.5 C 26,20.2 35.5,21 42,24.8"
             fill="none"
-            stroke="#070709"
+            stroke="#071A1B"
             strokeWidth="3.6"
             strokeLinecap="round"
           />
           <path
             d="M 19.8,29.8 C 26.8,28 34.4,28.8 39.8,32"
             fill="none"
-            stroke="#070709"
+            stroke="#071A1B"
             strokeWidth="3.1"
             strokeLinecap="round"
           />
           <path
             d="M 21.4,36.8 C 27,35.4 33,36 37.5,38.7"
             fill="none"
-            stroke="#070709"
+            stroke="#071A1B"
             strokeWidth="2.6"
             strokeLinecap="round"
           />
@@ -328,7 +328,7 @@ export const PlatformLogo: React.FC<PlatformLogoProps> = ({
           />
           <path
             d="M 43,12 V 29.5 L 36.5,36 H 26 L 19.5,42.5 V 36 H 12.5 V 12 Z"
-            fill="#070709"
+            fill="#071A1B"
           />
           <rect x="33.5" y="18" width="4.2" height="10.5" fill="#9146FF" />
           <rect x="23.5" y="18" width="4.2" height="10.5" fill="#9146FF" />
@@ -472,7 +472,7 @@ export const PlatformLogo: React.FC<PlatformLogoProps> = ({
           className={`${sizeClass} block select-none ${className}`}
         >
           <circle cx="24" cy="29" r="16" fill="#F47521" />
-          <circle cx="27" cy="29" r="10.5" fill="#070709" />
+          <circle cx="27" cy="29" r="10.5" fill="#071A1B" />
           <circle cx="29.5" cy="29" r="6" fill="#F47521" />
           <text
             x="48"
@@ -493,7 +493,7 @@ export const PlatformLogo: React.FC<PlatformLogoProps> = ({
 
     default:
       return (
-        <span className="font-display text-2xl font-bold tracking-wide text-[#F5EFE0]">
+        <span className="font-display text-2xl font-bold tracking-wide text-[#F8EEDB]">
           {name}
         </span>
       );

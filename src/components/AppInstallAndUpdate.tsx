@@ -29,19 +29,19 @@ export const PhoneInstallGuideModal: React.FC<PhoneInstallGuideModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl bg-[#101015] border border-[#D4AF37]/40 p-6 space-y-5 shadow-2xl"
+        className="w-full max-w-md rounded-2xl bg-[#0E2C2D] border border-[#E3A736]/40 p-6 space-y-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center shrink-0">
-              <Smartphone className="w-5 h-5 text-[#D4AF37]" />
+            <div className="w-10 h-10 rounded-xl bg-[#E3A736]/15 border border-[#E3A736]/40 flex items-center justify-center shrink-0">
+              <Smartphone className="w-5 h-5 text-[#E3A736]" />
             </div>
             <div>
-              <h3 className="font-display text-2xl font-semibold text-[#F5EFE0]">
+              <h3 className="font-display text-2xl font-semibold text-[#F8EEDB]">
                 {isAr ? 'تثبيت haydi 3d على الهاتف' : 'Install haydi 3d on Phone'}
               </h3>
-              <p className="text-xs text-[#9B9588]">
+              <p className="text-xs text-[#A99C82]">
                 {isAr ? 'يتحدث تلقائياً عند كل فتح للتطبيق' : 'Auto-updates every time you open the app'}
               </p>
             </div>
@@ -50,7 +50,7 @@ export const PhoneInstallGuideModal: React.FC<PhoneInstallGuideModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#9B9588] hover:text-white"
+            className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#A99C82] hover:text-white"
           >
             <X className="w-4 h-4" />
           </button>
@@ -63,7 +63,7 @@ export const PhoneInstallGuideModal: React.FC<PhoneInstallGuideModalProps> = ({
               onNativeInstall();
               onClose();
             }}
-            className="w-full min-h-[46px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#ECD279] text-[#070709] text-sm font-semibold flex items-center justify-center gap-2"
+            className="w-full min-h-[46px] rounded-xl bg-gradient-to-r from-[#E3A736] to-[#F8CB6B] text-[#071A1B] text-sm font-semibold flex items-center justify-center gap-2"
           >
             <Download className="w-4 h-4" />
             <span>{isAr ? 'تثبيت التطبيق الآن بضغطة واحدة' : 'Install App in One Tap'}</span>
@@ -75,14 +75,14 @@ export const PhoneInstallGuideModal: React.FC<PhoneInstallGuideModalProps> = ({
           <div
             className={`rounded-xl border p-4 space-y-2 ${
               !isIOS
-                ? 'bg-[#15151E] border-[#D4AF37]/40'
+                ? 'bg-[#15151E] border-[#E3A736]/40'
                 : 'bg-[#0C0C11] border-white/10'
             }`}
           >
-            <div className="text-xs font-semibold text-[#ECD279]">
+            <div className="text-xs font-semibold text-[#F8CB6B]">
               {isAr ? 'هواتف أندرويد (Android / Chrome)' : 'Android (Chrome / Edge)'}
             </div>
-            <ol className="text-xs text-[#C7C0B2] space-y-1.5 list-decimal list-inside leading-relaxed">
+            <ol className="text-xs text-[#D9CDB4] space-y-1.5 list-decimal list-inside leading-relaxed">
               {isAr ? (
                 <>
                   <li>افتح رابط التطبيق مباشرة في متصفح Chrome.</li>
@@ -103,15 +103,15 @@ export const PhoneInstallGuideModal: React.FC<PhoneInstallGuideModalProps> = ({
           <div
             className={`rounded-xl border p-4 space-y-2 ${
               isIOS
-                ? 'bg-[#15151E] border-[#D4AF37]/40'
+                ? 'bg-[#15151E] border-[#E3A736]/40'
                 : 'bg-[#0C0C11] border-white/10'
             }`}
           >
-            <div className="text-xs font-semibold text-[#ECD279] flex items-center gap-1.5">
-              <Share2 className="w-3.5 h-3.5 text-[#D4AF37]" />
+            <div className="text-xs font-semibold text-[#F8CB6B] flex items-center gap-1.5">
+              <Share2 className="w-3.5 h-3.5 text-[#E3A736]" />
               <span>{isAr ? 'هواتف آيفون وآيباد (iOS Safari)' : 'iPhone & iPad (Safari)'}</span>
             </div>
-            <ol className="text-xs text-[#C7C0B2] space-y-1.5 list-decimal list-inside leading-relaxed">
+            <ol className="text-xs text-[#D9CDB4] space-y-1.5 list-decimal list-inside leading-relaxed">
               {isAr ? (
                 <>
                   <li>افتح رابط التطبيق في متصفح Safari.</li>
@@ -132,7 +132,7 @@ export const PhoneInstallGuideModal: React.FC<PhoneInstallGuideModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="w-full min-h-[42px] rounded-xl bg-[#181820] border border-white/10 text-xs font-medium text-[#F5EFE0] hover:border-[#D4AF37]/60"
+          className="w-full min-h-[42px] rounded-xl bg-[#123536] border border-white/10 text-xs font-medium text-[#F8EEDB] hover:border-[#E3A736]/60"
         >
           {isAr ? 'حسناً' : 'Done'}
         </button>
@@ -167,7 +167,7 @@ export const CompactInstallButton: React.FC<CompactInstallButtonProps> = ({langu
         onClick={handleClick}
         aria-label={isAr ? 'تثبيت التطبيق' : 'Install App'}
         title={isAr ? 'تثبيت التطبيق على الهاتف' : 'Install app on phone'}
-        className="min-h-[38px] px-2.5 flex items-center gap-1.5 rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#ECD279] text-[11px] font-medium hover:bg-[#D4AF37]/25 transition-colors whitespace-nowrap shrink-0"
+        className="min-h-[38px] px-2.5 flex items-center gap-1.5 rounded-lg bg-[#E3A736]/15 border border-[#E3A736]/40 text-[#F8CB6B] text-[11px] font-medium hover:bg-[#E3A736]/25 transition-colors whitespace-nowrap shrink-0"
       >
         <Download className="w-3.5 h-3.5" />
         <span>{isAr ? 'تثبيت' : 'Install'}</span>
@@ -202,14 +202,14 @@ export const AutoUpdateToast: React.FC<AutoUpdateToastProps> = ({
 
   if (updateAvailable) {
     return (
-      <div className="fixed bottom-16 md:bottom-6 start-4 end-4 md:start-auto md:end-6 z-50 md:max-w-sm rounded-2xl bg-[#111118]/95 backdrop-blur-xl border border-[#D4AF37] p-4 shadow-2xl flex items-center justify-between gap-3">
+      <div className="fixed bottom-16 md:bottom-6 start-4 end-4 md:start-auto md:end-6 z-50 md:max-w-sm rounded-2xl bg-[#0E2C2D]/95 backdrop-blur-xl border border-[#E3A736] p-4 shadow-2xl flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <RefreshCw className="w-4 h-4 text-[#D4AF37] animate-spin shrink-0" />
+          <RefreshCw className="w-4 h-4 text-[#E3A736] animate-spin shrink-0" />
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-[#ECD279]">
+            <div className="text-xs font-semibold text-[#F8CB6B]">
               {isAr ? 'يتوفر تحديث جديد للتطبيق' : 'New Update Available'}
             </div>
-            <div className="text-[11px] text-[#C7C0B2]">
+            <div className="text-[11px] text-[#D9CDB4]">
               {isAr ? 'جارٍ التحديث تلقائياً...' : 'Updating automatically...'}
             </div>
           </div>
@@ -217,7 +217,7 @@ export const AutoUpdateToast: React.FC<AutoUpdateToastProps> = ({
         <button
           type="button"
           onClick={onApplyNow}
-          className="px-3 py-1.5 rounded-lg bg-[#D4AF37] text-[#070709] text-[11px] font-semibold whitespace-nowrap shrink-0"
+          className="px-3 py-1.5 rounded-lg bg-[#E3A736] text-[#071A1B] text-[11px] font-semibold whitespace-nowrap shrink-0"
         >
           {isAr ? 'الآن' : 'Now'}
         </button>

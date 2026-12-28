@@ -132,14 +132,14 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
     <div className="space-y-8 pb-24 md:pb-16">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#D4AF37]">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#E3A736]">
             <Sparkles className="w-4 h-4" />
             <span>{isAr ? 'يعمل تلقائياً بالذكاء الاصطناعي' : 'Automatic Built-In Intelligence'}</span>
           </div>
-          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F5EFE0]">
+          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#F8EEDB]">
             {isAr ? 'الذكاء التلقائي والمساعد الذكي' : 'Smart AI Curator & Concierge'}
           </h1>
-          <p className="text-sm text-[#9B9588]">
+          <p className="text-sm text-[#A99C82]">
             {isAr
               ? 'ترشيحات تلقائية يومية، تحليل ذكي للاشتراكات، وفرز القنوات حسب اهتمامك.'
               : 'Automatic daily curation, subscription health diagnostics, and instant catalog discovery.'}
@@ -151,7 +151,7 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
           data-tv-focusable="true"
           onClick={onRefreshCurator}
           disabled={curatorLoading}
-          className="min-h-[42px] px-4 rounded-xl bg-[#111116] border border-[#D4AF37]/35 hover:border-[#D4AF37] text-xs font-medium text-[#ECD279] flex items-center gap-2 self-start"
+          className="min-h-[42px] px-4 rounded-xl bg-[#0E2C2D] border border-[#E3A736]/35 hover:border-[#E3A736] text-xs font-medium text-[#F8CB6B] flex items-center gap-2 self-start"
         >
           <RefreshCw className={`w-4 h-4 ${curatorLoading ? 'animate-spin' : ''}`} />
           <span>{isAr ? 'تحديث التحليل التلقائي' : 'Refresh Auto Curation'}</span>
@@ -159,9 +159,9 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
       </div>
 
       {/* Automatic Briefing Card */}
-      <div className="rounded-2xl bg-[#101015] border border-[#D4AF37]/30 p-6 space-y-5">
+      <div className="rounded-2xl bg-[#0E2C2D] border border-[#E3A736]/30 p-6 space-y-5">
         {curatorLoading ? (
-          <div className="flex items-center gap-3 text-sm text-[#ECD279]">
+          <div className="flex items-center gap-3 text-sm text-[#F8CB6B]">
             <RefreshCw className="w-4 h-4 animate-spin" />
             <span>
               {isAr
@@ -174,15 +174,15 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
         ) : curator ? (
           <>
             <div className="space-y-1.5">
-              <h2 className="font-display text-2xl font-semibold text-[#ECD279]">
+              <h2 className="font-display text-2xl font-semibold text-[#F8CB6B]">
                 {curator.headline}
               </h2>
-              <p className="text-sm text-[#C7C0B2] leading-relaxed">{curator.moodSummary}</p>
+              <p className="text-sm text-[#D9CDB4] leading-relaxed">{curator.moodSummary}</p>
             </div>
 
             {curator.subscriptionInsight && (
-              <div className="rounded-xl bg-[#16161F] border border-white/10 p-4 text-xs text-[#E5DEC9]">
-                <span className="text-[#D4AF37] font-semibold">
+              <div className="rounded-xl bg-[#16161F] border border-white/10 p-4 text-xs text-[#EFE2C8]">
+                <span className="text-[#E3A736] font-semibold">
                   {isAr ? 'تحليل الاشتراكات: ' : 'Subscription Insight: '}
                 </span>
                 {curator.subscriptionInsight}
@@ -200,15 +200,15 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
                       type="button"
                       data-tv-focusable="true"
                       onClick={() => onPlayMedia(media)}
-                      className="rounded-xl bg-[#15151D] border border-white/10 hover:border-[#D4AF37] p-4 text-start space-y-2 transition-all"
+                      className="rounded-xl bg-[#15151D] border border-white/10 hover:border-[#E3A736] p-4 text-start space-y-2 transition-all"
                     >
-                      <div className="text-[11px] text-[#D4AF37] font-medium">{pick.tag}</div>
-                      <div className="text-sm font-semibold text-[#F5EFE0] truncate">
+                      <div className="text-[11px] text-[#E3A736] font-medium">{pick.tag}</div>
+                      <div className="text-sm font-semibold text-[#F8EEDB] truncate">
                         {media.title}
                       </div>
-                      <p className="text-xs text-[#9B9588] line-clamp-2">{pick.reason}</p>
-                      <div className="pt-1 flex items-center gap-1.5 text-xs text-[#ECD279] font-medium">
-                        <Play className="w-3 h-3 fill-[#ECD279]" />
+                      <p className="text-xs text-[#A99C82] line-clamp-2">{pick.reason}</p>
+                      <div className="pt-1 flex items-center gap-1.5 text-xs text-[#F8CB6B] font-medium">
+                        <Play className="w-3 h-3 fill-[#F8CB6B]" />
                         <span>{isAr ? 'تشغيل' : 'Play'}</span>
                       </div>
                     </button>
@@ -222,7 +222,7 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
                 {curator.smartTips.map((tip, i) => (
                   <div
                     key={i}
-                    className="rounded-xl bg-[#0B0B0F] border border-white/5 px-4 py-3 text-xs text-[#B5AEA0]"
+                    className="rounded-xl bg-[#0B0B0F] border border-white/5 px-4 py-3 text-xs text-[#C9BCA2]"
                   >
                     {tip}
                   </div>
@@ -231,7 +231,7 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
             )}
           </>
         ) : (
-          <p className="text-sm text-[#9B9588]">
+          <p className="text-sm text-[#A99C82]">
             {isAr
               ? 'اضغط على تحديث التحليل التلقائي لتشغيل الذكاء الاصطناعي على مكتبتك.'
               : 'Click Refresh Auto Curation to analyze your catalog and subscriptions.'}
@@ -240,10 +240,10 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
       </div>
 
       {/* Smart Concierge Chat */}
-      <div className="rounded-2xl bg-[#101015] border border-white/10 overflow-hidden flex flex-col">
+      <div className="rounded-2xl bg-[#0E2C2D] border border-white/10 overflow-hidden flex flex-col">
         <div className="px-6 py-4 border-b border-white/10 flex items-center gap-2.5">
-          <Bot className="w-5 h-5 text-[#D4AF37]" />
-          <span className="text-sm font-semibold text-[#F5EFE0]">
+          <Bot className="w-5 h-5 text-[#E3A736]" />
+          <span className="text-sm font-semibold text-[#F8EEDB]">
             {isAr ? 'المساعد الذكي للبحث وحل المشاكل' : 'Smart Finder & Troubleshooting'}
           </span>
         </div>
@@ -257,8 +257,8 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
               <div
                 className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed space-y-3 ${
                   msg.role === 'user'
-                    ? 'bg-[#D4AF37] text-[#070709] font-medium'
-                    : 'bg-[#17171F] border border-white/10 text-[#F5EFE0]'
+                    ? 'bg-[#E3A736] text-[#071A1B] font-medium'
+                    : 'bg-[#17171F] border border-white/10 text-[#F8EEDB]'
                 }`}
               >
                 <p>{msg.text}</p>
@@ -273,9 +273,9 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
                           key={id}
                           type="button"
                           onClick={() => onPlayMedia(item)}
-                          className="px-3 py-1.5 rounded-lg bg-[#0D0D12] border border-[#D4AF37]/40 hover:border-[#D4AF37] text-xs text-[#ECD279] flex items-center gap-1.5"
+                          className="px-3 py-1.5 rounded-lg bg-[#0D0D12] border border-[#E3A736]/40 hover:border-[#E3A736] text-xs text-[#F8CB6B] flex items-center gap-1.5"
                         >
-                          <Play className="w-3 h-3 fill-[#ECD279]" />
+                          <Play className="w-3 h-3 fill-[#F8CB6B]" />
                           <span>{item.title}</span>
                         </button>
                       );
@@ -290,7 +290,7 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigate(msg.suggestedAction as NavTab)}
-                      className="text-xs underline text-[#ECD279] block pt-1"
+                      className="text-xs underline text-[#F8CB6B] block pt-1"
                     >
                       {isAr ? `الانتقال إلى قسم ${msg.suggestedAction}` : `Open ${msg.suggestedAction}`}
                     </button>
@@ -306,7 +306,7 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
               key={p}
               type="button"
               onClick={() => handleSend(p)}
-              className="px-3 py-1.5 rounded-lg bg-[#16161F] border border-white/10 hover:border-[#D4AF37]/50 text-xs text-[#C7C0B2] transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-[#16161F] border border-white/10 hover:border-[#E3A736]/50 text-xs text-[#D9CDB4] transition-colors"
             >
               {p}
             </button>
@@ -331,12 +331,12 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
                 ? 'اسأل الذكاء الاصطناعي أو اطلب تشغيل فيلم أو قناة...'
                 : 'Ask AI or request a channel / movie to play...'
             }
-            className="flex-1 min-h-[44px] px-4 rounded-xl bg-[#09090D] border border-white/10 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5EFE0]"
+            className="flex-1 min-h-[44px] px-4 rounded-xl bg-[#0B2526] border border-white/10 focus:border-[#E3A736] focus:outline-none text-sm text-[#F8EEDB]"
           />
           <button
             type="submit"
             disabled={sending || !input.trim()}
-            className="min-h-[44px] px-5 rounded-xl bg-[#D4AF37] hover:bg-[#ECD279] disabled:opacity-50 text-[#070709] text-sm font-semibold flex items-center gap-2 shrink-0"
+            className="min-h-[44px] px-5 rounded-xl bg-[#E3A736] hover:bg-[#F8CB6B] disabled:opacity-50 text-[#071A1B] text-sm font-semibold flex items-center gap-2 shrink-0"
           >
             <Send className="w-4 h-4" />
             <span>{sending ? '...' : isAr ? 'إرسال' : 'Ask'}</span>
