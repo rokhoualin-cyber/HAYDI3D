@@ -1,4 +1,4 @@
-﻿name: Build HAYDI3D Android APK
+name: Build HAYDI3D Android APK
 
 on:
   workflow_dispatch:
