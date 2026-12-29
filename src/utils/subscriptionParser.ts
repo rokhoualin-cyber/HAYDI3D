@@ -110,17 +110,12 @@ function splitUrl(rawUrl: string): UrlParts | null {
     authority = authority.slice(at + 1);
   }
   if (!authority) return null;
-  const hostLower = authority.toLowerCase();
   const path = m[3] || '';
   const query = new URLSearchParams((m[4] || '').replace(/^\?/, ''));
-  const hostOnly = authority.replace(/:\d+$/, '');
-  const host = hostOnly.toLowerCase();
   const fullNoHash = `${scheme}://${authority}${path}${m[4] || ''}`;
   const full = fullNoHash;
   // Stash hint on a non-enumerable-free way via closure-free convention.
   (query as URLSearchParams & { __hint?: string }).__hint = hint;
-  // host may include port; keep port in server builders via authority.
-  void hostLower;
   return { scheme, userinfo, host: authority, path, query, full };
 }
 
@@ -473,7 +468,18 @@ export function parseSubscriptionText(rawInput: string, allowFreeText = true): P
   if (urlMatch) {
     const trimmedUrl = urlMatch[0].replace(/[)"'>,.;!?]+$/, '');
     const parts = splitUrl(trimmedUrl);
-    if (parts) return parseParts(parts, raw);
+    if (parts) {
+      const parsed = parseParts(parts, raw);
+      if (parsed && parsed.type === 'unknown') {
+        const mac = extractMac(raw);
+        if (mac) return { ...parsed, type: 'stalker', mac, server: parsed.server.replace(/\/+$/, '') };
+        const labelled = extractLabelledCredentials(raw);
+        if (labelled.username && labelled.password) {
+          return { ...parsed, type: 'xtream', server: xtreamBaseFromInput(parsed.server), username: labelled.username, password: labelled.password };
+        }
+      }
+      return parsed;
+    }
   }
 
   // Try tokens without a scheme (host.tld:port/path?...)
