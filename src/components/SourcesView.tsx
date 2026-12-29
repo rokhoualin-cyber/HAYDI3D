@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import {AppLanguage, Channel, MovieItem, PlaylistSource, SeriesItem} from '../types/iptv';
 import {generateSampleM3U, parseM3UPlaylist} from '../utils/m3uParser';
+import {parseSubscriptionText, type ParsedSubscription} from '../utils/subscriptionParser';
 import {getTranslations} from '../utils/i18n';
 
 interface SourcesViewProps {
@@ -180,6 +181,30 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     },
     [language, isAr, onApplyAiCategories]
   );
+
+  const applySmartSubscription = useCallback((parsed: ParsedSubscription) => {
+    if (parsed.type === 'stalker') {
+      if (parsed.name) setStName(parsed.name);
+      if (parsed.server) setStUrl(parsed.server);
+      if (parsed.mac) setStMac(parsed.mac);
+      setActiveTab('stalker');
+      return true;
+    }
+    if (parsed.type === 'xtream') {
+      if (parsed.name) setXtName(parsed.name);
+      if (parsed.server) setXtServer(parsed.server);
+      if (parsed.username) setXtUser(parsed.username);
+      if (parsed.password) setXtPass(parsed.password);
+      setActiveTab('xtream');
+      return true;
+    }
+    const url = parsed.playlistUrl || parsed.server;
+    if (!url) return false;
+    if (parsed.name) setM3uName(parsed.name);
+    setM3uUrl(url);
+    setActiveTab('m3u');
+    return true;
+  }, []);
 
   const importM3UText = useCallback(
     (
@@ -881,6 +906,10 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
         </div>
       )}
 
+      {(activeTab === 'm3u' || activeTab === 'xtream' || activeTab === 'stalker') && (
+        <SubscriptionSmartPaste isAr={isAr} onDetected={applySmartSubscription} />
+      )}
+
       {/* Manage Subscriptions Tab */}
       {activeTab === 'manage' && (
         <div className="space-y-4">
@@ -1385,3 +1414,113 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
     </div>
   );
 };
+
+function SubscriptionSmartPaste({
+  isAr,
+  onDetected,
+}: {
+  isAr: boolean;
+  onDetected: (parsed: ParsedSubscription) => boolean;
+}) {
+  const [text, setText] = useState('');
+  const [message, setMessage] = useState<{kind: 'ok' | 'err'; text: string} | null>(null);
+
+  const apply = (value: string, silentFailure: boolean) => {
+    const parsed = parseSubscriptionText(value);
+    if (!parsed) {
+      if (!silentFailure) {
+        setMessage({
+          kind: 'err',
+          text: isAr
+            ? 'تعذّر التعرّف على اشتراك في هذا النص. تأكّد من الرابط أو البيانات.'
+            : 'No subscription recognized in this text. Check the link or details.',
+        });
+      }
+      return false;
+    }
+    const incompleteStalker = parsed.type === 'stalker' && (!parsed.server || !parsed.mac);
+    if (incompleteStalker) {
+      if (parsed.server) {
+        onDetected(parsed);
+      }
+      setMessage({
+        kind: 'err',
+        text: isAr
+          ? 'هذا الرابط يشبه بوابة Stalker؛ أضف عنوان MAC الموجود في رسالة المزوّد.'
+          : 'This looks like a Stalker portal; add the MAC address from your provider message.',
+      });
+      return false;
+    }
+    const ok = onDetected(parsed);
+    if (!ok) {
+      setMessage({
+        kind: 'err',
+        text: isAr ? 'تعذّر التعرّف على الاشتراك.' : 'Subscription could not be recognized.',
+      });
+      return false;
+    }
+    setMessage({
+      kind: 'ok',
+      text:
+        parsed.type === 'stalker'
+          ? isAr
+            ? 'تم اكتشاف بوابة Stalker وملء العنوان و MAC.'
+            : 'Stalker portal detected — address and MAC filled.'
+          : parsed.type === 'xtream'
+            ? isAr
+              ? 'تم اكتشاف اشتراك Xtream وملء الخانات.'
+              : 'Xtream subscription detected — fields filled.'
+            : isAr
+              ? 'تم اكتشاف رابط قائمة M3U وملء الخانات.'
+              : 'M3U playlist link detected — fields filled.',
+    });
+    return true;
+  };
+
+  return (
+    <div
+      className="rounded-2xl bg-[#0E2C2D] border border-[#E3A736]/35 p-4 space-y-2"
+      data-tv-focusable="true"
+    >
+      <div className="text-sm font-semibold text-[#F8CB6B]">
+        {isAr ? 'لصق اشتراك جاهز (اكتشاف تلقائي)' : 'Paste a subscription (auto-detect)'}
+      </div>
+      <p className="text-[11px] leading-relaxed text-[#B7A98B]">
+        {isAr
+          ? 'الصق أي رابط أو رسالة اشتراك (M3U، Xtream، Stalker، أو نص مع المستخدم وكلمة المرور و MAC) وسنكتشف النوع ونملأ الخانات تلقائياً.'
+          : 'Paste any subscription link or message (M3U, Xtream, Stalker, or text with username, password and MAC). The type is detected and the fields are filled automatically.'}
+      </p>
+      <textarea
+        rows={2}
+        dir="ltr"
+        value={text}
+        data-tv-focusable="true"
+        onChange={(e) => {
+          const value = e.target.value;
+          setText(value);
+          setMessage(null);
+          if (value.trim().length >= 8) apply(value, true);
+        }}
+        placeholder={
+          isAr
+            ? 'مثال: http://host:8080/get.php?username=...&password=... أو رسالة المزوّد كاملة'
+            : 'e.g. http://host:8080/get.php?username=...&password=... or the full provider message'
+        }
+        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B2526] border border-white/10 focus:border-[#E3A736] focus:outline-none text-xs text-[#F8EEDB] font-mono"
+      />
+      <button
+        type="button"
+        data-tv-focusable="true"
+        onClick={() => apply(text, false)}
+        className="min-h-[40px] px-4 py-2 rounded-xl bg-[#E3A736]/15 border border-[#E3A736]/45 text-xs font-semibold text-[#F8CB6B] hover:bg-[#E3A736]/25"
+      >
+        {isAr ? 'تحليل ولصق تلقائي' : 'Detect and fill'}
+      </button>
+      {message && (
+        <p className={message.kind === 'ok' ? 'text-[11px] text-[#8FE3C8]' : 'text-[11px] text-red-300'}>
+          {message.text}
+        </p>
+      )}
+    </div>
+  );
+}

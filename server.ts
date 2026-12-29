@@ -6,6 +6,7 @@ import path from 'path';
 import {fileURLToPath} from 'url';
 import {createServer as createViteServer} from 'vite';
 import {GoogleGenAI} from '@google/genai';
+import {normalizeMacAddress, parseSubscriptionText} from './src/utils/subscriptionParser';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -869,11 +870,49 @@ Channels: ${JSON.stringify(items)}`;
       return res.status(404).json({error: 'Pairing session expired or not found.'});
     }
 
-    const type = req.body?.type;
-    const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 80) : '';
-    const url = typeof req.body?.url === 'string' ? req.body.url.trim().slice(0, 1024) : '';
+    let type: 'm3u' | 'xtream' | 'stalker' | string = req.body?.type;
+    let name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 80) : '';
+    let url = typeof req.body?.url === 'string' ? req.body.url.trim().slice(0, 1024) : '';
+    let username = typeof req.body?.username === 'string' ? req.body.username.trim().slice(0, 120) : undefined;
+    let password = typeof req.body?.password === 'string' ? req.body.password.slice(0, 120) : undefined;
+    let mac = typeof req.body?.mac === 'string' ? req.body.mac.trim().toUpperCase().slice(0, 24) : undefined;
     if (type !== 'm3u' && type !== 'xtream' && type !== 'stalker') {
       return res.status(400).json({error: 'Invalid source type.'});
+    }
+
+    // Accept any pasted provider message or cross-app QR payload.
+    const rawText = typeof req.body?.rawText === 'string' ? req.body.rawText : '';
+    const combined = rawText.trim() || [url, username, password, mac].filter(Boolean).join('\n');
+    const isHttp = (value: string): boolean => /^https?:\/\/.+/i.test(value);
+    const complete = (): boolean => {
+      if (type === 'xtream') return isHttp(url) && !!username && !!password;
+      if (type === 'stalker') return isHttp(url) && !!mac && /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/.test(mac);
+      return isHttp(url);
+    };
+    if (combined.trim() && (!complete() || rawText.trim())) {
+      const parsed = parseSubscriptionText(combined, true);
+      if (parsed) {
+        if (parsed.type === 'xtream' && parsed.server && parsed.username && parsed.password) {
+          type = 'xtream';
+          url = parsed.server.slice(0, 1024);
+          username = parsed.username.slice(0, 120);
+          password = parsed.password.slice(0, 120);
+          mac = undefined;
+        } else if (parsed.type === 'stalker' && parsed.server && parsed.mac) {
+          type = 'stalker';
+          url = parsed.server.slice(0, 1024);
+          mac = normalizeMacAddress(parsed.mac);
+          username = undefined;
+          password = undefined;
+        } else if ((parsed.type === 'm3u' || parsed.type === 'm3u8') && (parsed.playlistUrl || parsed.server)) {
+          type = 'm3u';
+          url = (parsed.playlistUrl || parsed.server).slice(0, 1024);
+          username = undefined;
+          password = undefined;
+          mac = undefined;
+        }
+        if (!name && parsed.name) name = parsed.name.slice(0, 80);
+      }
     }
     if (!url) {
       return res.status(400).json({error: 'Source URL is required.'});
@@ -889,12 +928,12 @@ Channels: ${JSON.stringify(items)}`;
     }
 
     session.payload = {
-      type,
+      type: type as 'm3u' | 'xtream' | 'stalker',
       name: name || `${type.toUpperCase()} Source`,
       url,
-      username: typeof req.body?.username === 'string' ? req.body.username.trim().slice(0, 120) : undefined,
-      password: typeof req.body?.password === 'string' ? req.body.password.slice(0, 120) : undefined,
-      mac: typeof req.body?.mac === 'string' ? req.body.mac.trim().toUpperCase().slice(0, 24) : undefined,
+      username,
+      password,
+      mac,
     };
 
     res.json({ok: true});
