@@ -37,6 +37,11 @@ interface PairingSession {
 }
 
 const pairingSessions = new Map<string, PairingSession>();
+const PAIRING_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const PAIRING_MAX_SESSIONS = 500;
+const PAIRING_IP_WINDOW_MS = 60_000;
+const PAIRING_IP_MAX_REQUESTS = 120;
+const pairingIpRequests = new Map<string, number[]>();
 
 function pruneExpiredSessions() {
   const now = Date.now();
@@ -45,6 +50,24 @@ function pruneExpiredSessions() {
       pairingSessions.delete(key);
     }
   }
+  for (const [ip, stamps] of pairingIpRequests.entries()) {
+    const recent = stamps.filter((t) => now - t < PAIRING_IP_WINDOW_MS);
+    if (recent.length === 0) pairingIpRequests.delete(ip);
+    else pairingIpRequests.set(ip, recent);
+  }
+}
+
+/** Sliding-window rate limit per client IP for pairing endpoints (anti brute-force). */
+function allowPairingRequest(ip: string): boolean {
+  const now = Date.now();
+  const recent = (pairingIpRequests.get(ip) || []).filter((t) => now - t < PAIRING_IP_WINDOW_MS);
+  if (recent.length >= PAIRING_IP_MAX_REQUESTS) {
+    pairingIpRequests.set(ip, recent);
+    return false;
+  }
+  recent.push(now);
+  pairingIpRequests.set(ip, recent);
+  return true;
 }
 
 function isPrivateOrBlockedIp(ip: string): boolean {
@@ -820,13 +843,28 @@ Channels: ${JSON.stringify(items)}`;
   });
 
   // QR Code Easy Connection: Create pairing session
-  app.post('/api/connect/session', (_req, res) => {
+  app.post('/api/connect/session', (req, res) => {
     pruneExpiredSessions();
-    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    if (!allowPairingRequest(req.ip || 'unknown')) {
+      return res.status(429).json({error: 'Too many pairing requests. Please retry shortly.'});
+    }
+    // Bound memory: evict the oldest session when the cap is reached.
+    while (pairingSessions.size >= PAIRING_MAX_SESSIONS) {
+      const oldest = [...pairingSessions.values()].sort((a, b) => a.createdAt - b.createdAt)[0];
+      if (!oldest) break;
+      pairingSessions.delete(oldest.code);
+    }
     let code = '';
-    const bytes = crypto.randomBytes(6);
-    for (let i = 0; i < 6; i++) {
-      code += alphabet[bytes[i] % alphabet.length];
+    for (let attempt = 0; attempt < 8 && !code; attempt++) {
+      const bytes = crypto.randomBytes(6);
+      let candidate = '';
+      for (let i = 0; i < 6; i++) {
+        candidate += PAIRING_ALPHABET[bytes[i] % PAIRING_ALPHABET.length];
+      }
+      if (!pairingSessions.has(candidate)) code = candidate;
+    }
+    if (!code) {
+      return res.status(503).json({error: 'Unable to allocate pairing code. Please retry.'});
     }
     const now = Date.now();
     const session: PairingSession = {
@@ -842,6 +880,9 @@ Channels: ${JSON.stringify(items)}`;
   // Poll pairing session from TV / desktop
   app.get('/api/connect/session/:code', (req, res) => {
     pruneExpiredSessions();
+    if (!allowPairingRequest(req.ip || 'unknown')) {
+      return res.status(429).json({error: 'Too many pairing requests. Please retry shortly.'});
+    }
     const code = (req.params.code || '').toUpperCase();
     if (!/^[A-Z0-9]{6}$/.test(code)) {
       return res.status(400).json({error: 'Invalid pairing code.'});
@@ -861,6 +902,9 @@ Channels: ${JSON.stringify(items)}`;
   // Submit playlist configuration from phone companion page
   app.post('/api/connect/session/:code', (req, res) => {
     pruneExpiredSessions();
+    if (!allowPairingRequest(req.ip || 'unknown')) {
+      return res.status(429).json({error: 'Too many pairing requests. Please retry shortly.'});
+    }
     const code = (req.params.code || '').toUpperCase();
     if (!/^[A-Z0-9]{6}$/.test(code)) {
       return res.status(400).json({error: 'Invalid pairing code.'});
@@ -868,6 +912,10 @@ Channels: ${JSON.stringify(items)}`;
     const session = pairingSessions.get(code);
     if (!session) {
       return res.status(404).json({error: 'Pairing session expired or not found.'});
+    }
+    // Single-use: the first valid submission owns the session; duplicates are refused.
+    if (session.payload) {
+      return res.status(409).json({error: 'This pairing QR has already been used. Generate a new QR on the TV.'});
     }
 
     let type: 'm3u' | 'xtream' | 'stalker' | string = req.body?.type;
